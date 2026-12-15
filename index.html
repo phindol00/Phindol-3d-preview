@@ -431,16 +431,42 @@ body.ls-open #hint{opacity:0}
   #groundBar #surfs .chip-p .sw.em{font-size:14px}
 }
 
-#motionBar{display:flex;align-items:center;gap:6px;width:100%;min-width:0}
-#motionBar .gl{flex:none;font-size:11px;font-weight:800;color:var(--dim);padding:0 2px 0 4px;letter-spacing:.02em}
-#motions{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-width:0}
-#motions .chip-p{min-width:0;min-height:32px;padding:4px 6px;gap:5px;border-radius:14px;justify-content:center}
-#motions .chip-p .sw.em{font-size:15px;line-height:1}
-#motions .chip-p b{font-size:11.5px;white-space:nowrap}
-@media (max-width:420px){ #motionBar .gl{display:none} #motions .chip-p{padding:4px 2px;gap:3px} #motions .chip-p b{font-size:11px} }
 
+
+/* ── 동작 선택 (대상 선택 아래, 같은 Liquid Glass 스택) */
+.tgt{display:flex;flex-direction:column;gap:8px}
+.mot-ic{display:grid;place-items:center;font-size:15px;line-height:1;
+  background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.7),rgba(255,255,255,0) 55%),linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.18))!important}
+:root[data-tone="dark"] .mot-ic{background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),linear-gradient(150deg,rgba(255,255,255,.18),rgba(255,255,255,.05))!important}
+.mot-btn[aria-expanded="true"] .tgt-ch{transform:rotate(180deg)}
+.mot-menu{z-index:2}
+.mot-menu .mot-list{display:flex;flex-direction:column;gap:2px;max-height:min(46vh,340px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(120,90,40,.35) transparent;padding:0}
+.mot-menu .mot-list::-webkit-scrollbar{width:4px}.mot-menu .mot-list::-webkit-scrollbar-thumb{background:rgba(120,90,40,.35);border-radius:4px}
+.mot-item{display:flex;align-items:center;gap:9px;width:100%;min-height:36px;padding:6px 9px 6px 7px;border-radius:14px;text-align:left;color:var(--ink);cursor:pointer;
+  background:none;border:1px solid transparent;font:inherit;
+  opacity:0;transform:translateY(-12px) scale(.96);transition:opacity .24s ease,transform .36s cubic-bezier(.2,.9,.3,1.3),background .15s;
+  transition-delay:calc(min(var(--i,0),10) * 40ms)}
+.mot-menu[data-open="true"] .mot-item{opacity:1;transform:none;transition-delay:calc(.02s + min(var(--i,0),10) * 40ms)}
+.mot-item .mi{flex:none;width:24px;height:24px;display:grid;place-items:center;font-size:15px;line-height:1;border-radius:9px;background:rgba(255,255,255,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.mot-item b{flex:1;min-width:0;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mot-item .ck{flex:none;width:15px;height:15px;opacity:0;color:#b8862a;transition:opacity .15s}
+.mot-item[aria-selected="true"] .ck{opacity:1}
+.mot-item:hover{background:rgba(255,255,255,.38)}
+.mot-item[aria-selected="true"]{background:var(--gl-sm-fill);box-shadow:var(--gl-sm-rim),0 2px 10px rgba(30,20,10,.10);border-color:var(--gl-sm-bd)}
+.mot-item:focus-visible{outline:2px solid #c9962e;outline-offset:-2px}
+.mot-cat{padding:7px 8px 3px;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--dim);text-transform:uppercase;
+  opacity:0;transition:opacity .24s ease;transition-delay:calc(min(var(--i,0),10) * 40ms)}
+.mot-menu[data-open="true"] .mot-cat{opacity:1}
+:root[data-tone="dark"] .mot-item .mi{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+:root[data-tone="dark"] .mot-item:hover{background:rgba(255,255,255,.10)}
+:root[data-tone="dark"] .mot-item[aria-selected="true"]{background:linear-gradient(180deg,rgba(246,217,147,.95),rgba(211,162,76,.92));color:#2b1d0c}
+:root[data-tone="dark"] .mot-item[aria-selected="true"] .ck{color:#2b1d0c}
+@media (hover:hover){.mot-btn:hover,.mot-item:not([aria-selected="true"]):hover{box-shadow:var(--gl-sm-rim),var(--gl-sm-sh),inset 0 0 0 100vmax var(--gl-hover)!important}}
+@media (max-width:899px){ .tgt{gap:7px} .mot-item{min-height:34px} .mot-menu .mot-list{max-height:min(42vh,300px)} }
+@media (prefers-reduced-motion: reduce){.mot-menu,.mot-item,.mot-cat,.mot-btn{transition-duration:.01s!important;transition-delay:0s!important}}
 /* ── 대상 선택 (좌측 상단, Liquid Glass) */
 .tgt{position:fixed;z-index:14;left:calc(var(--sal) + 12px);top:calc(var(--sat) + 76px);width:176px;font-family:inherit}
+.tgt{width:206px}
 .tgt-btn{width:100%;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 10px;border-radius:20px;text-align:left;color:var(--ink);cursor:pointer;
   background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.22) 45%,rgba(255,255,255,.34)),rgba(255,250,242,.42);
   -webkit-backdrop-filter:blur(26px) saturate(1.9) brightness(1.05);backdrop-filter:blur(26px) saturate(1.9) brightness(1.05);
@@ -490,6 +516,7 @@ body.ls-open #hint{opacity:0}
 @media (prefers-reduced-motion: reduce){.tgt-menu,.tgt-menu .slot,.tgt-ch,.tgt-btn{transition-duration:.01s!important;transition-delay:0s!important}}
 @media (max-width:899px){
   .tgt{top:calc(var(--sat) + 68px);left:calc(var(--sal) + 10px);width:158px}
+  .tgt{width:190px}
   .tgt-btn{padding:7px 10px 7px 9px;border-radius:18px}
   .tgt-dot{width:22px;height:22px}
 }
@@ -531,14 +558,14 @@ body.ls-open #hint{opacity:0}
   --gl-hover:rgba(255,255,255,.07);
   --gl-text-sh:0 1px 2px rgba(0,0,0,.45);
 }
-.panel,#top,#card,#dock,#loader,#lightSheet,#soundSheet,.tgt-btn,.tgt-menu,#toast,#crewChip,#emptyPill{
+.panel,#top,#card,#dock,#loader,#lightSheet,#soundSheet,.tgt-btn,.tgt-menu,.mot-menu,#toast,#crewChip,#emptyPill{
   background:var(--gl-spec),var(--gl-sheen),var(--gl-fill),var(--gl-base)!important;
   -webkit-backdrop-filter:var(--gl-blur)!important;backdrop-filter:var(--gl-blur)!important;
   border:1px solid var(--gl-bd)!important;
   box-shadow:var(--gl-rim),var(--gl-sh)!important;
   text-shadow:var(--gl-text-sh);
 }
-#lightSheet,#soundSheet,.tgt-menu{--gl-blur:blur(28px) saturate(180%)}
+#lightSheet,#soundSheet,.tgt-menu,.mot-menu{--gl-blur:blur(28px) saturate(180%)}
 #crewChip,#toast,#emptyPill{--gl-blur:blur(20px) saturate(170%);box-shadow:var(--gl-rim),var(--gl-sm-sh)!important}
 /* 패널 안의 작은 유리 (중첩 blur 대신 투명 틴트 + 림) */
 .panel .glass-sm:not(.on),#fsTop,#themeBtn{
@@ -549,7 +576,6 @@ body.ls-open #hint{opacity:0}
     box-shadow:var(--gl-sm-rim),var(--gl-sm-sh),inset 0 0 0 100vmax var(--gl-hover)!important}
 }
 .panel .glass-sm:not(:disabled):active{filter:brightness(1.04)}
-#motions .chip-p b{overflow:hidden;text-overflow:ellipsis}
 /* 대상 선택: 선택 항목 */
 .tgt-menu .slot[aria-selected="true"]{background:var(--gl-sm-fill)!important;box-shadow:var(--gl-sm-rim),0 2px 10px rgba(30,20,10,.10)!important;border:1px solid var(--gl-sm-bd)}
 :root[data-tone="dark"] .tgt-menu .slot[aria-selected="true"]{background:linear-gradient(180deg,rgba(246,217,147,.95),rgba(211,162,76,.92))!important}
@@ -557,11 +583,11 @@ body.ls-open #hint{opacity:0}
 .panel,#top,#card,#dock,.tgt-btn{transition:box-shadow .25s ease,border-color .25s ease,background-color .3s ease,opacity .35s ease,transform .45s cubic-bezier(.2,.9,.25,1)}
 /* backdrop-filter 미지원: 불투명도 올린 단색 */
 @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
-  .panel,#top,#card,#dock,#loader,#lightSheet,#soundSheet,.tgt-btn,.tgt-menu,#toast,#crewChip,#emptyPill{background:var(--gl-sheen),rgba(252,248,240,.94)!important}
-  :root[data-tone="dark"] .panel,:root[data-tone="dark"] #top,:root[data-tone="dark"] #card,:root[data-tone="dark"] #dock,:root[data-tone="dark"] #loader,:root[data-tone="dark"] #lightSheet,:root[data-tone="dark"] #soundSheet,:root[data-tone="dark"] .tgt-btn,:root[data-tone="dark"] .tgt-menu,:root[data-tone="dark"] #toast,:root[data-tone="dark"] #crewChip,:root[data-tone="dark"] #emptyPill{background:var(--gl-sheen),rgba(26,20,36,.94)!important}
+  .panel,#top,#card,#dock,#loader,#lightSheet,#soundSheet,.tgt-btn,.tgt-menu,.mot-menu,#toast,#crewChip,#emptyPill{background:var(--gl-sheen),rgba(252,248,240,.94)!important}
+  :root[data-tone="dark"] .panel,:root[data-tone="dark"] #top,:root[data-tone="dark"] #card,:root[data-tone="dark"] #dock,:root[data-tone="dark"] #loader,:root[data-tone="dark"] #lightSheet,:root[data-tone="dark"] #soundSheet,:root[data-tone="dark"] .tgt-btn,:root[data-tone="dark"] .tgt-menu,:root[data-tone="dark"] .mot-menu,:root[data-tone="dark"] #toast,:root[data-tone="dark"] #crewChip,:root[data-tone="dark"] #emptyPill{background:var(--gl-sheen),rgba(26,20,36,.94)!important}
 }
 @media (prefers-reduced-motion: reduce){
-  .panel,#top,#card,#dock,.tgt-btn,.tgt-menu,#lightSheet,#soundSheet,#toast,button,.slot{transition-duration:.01s!important;transition-delay:0s!important}
+  .panel,#top,#card,#dock,.tgt-btn,.tgt-menu,.mot-menu,#lightSheet,#soundSheet,#toast,button,.slot{transition-duration:.01s!important;transition-delay:0s!important}
 }
 </style>
 <script type="importmap">
@@ -633,12 +659,19 @@ body.ls-open #hint{opacity:0}
   <div class="tgt-menu" id="tgtMenu" data-open="false" aria-hidden="true">
     <div id="roster" role="listbox" aria-label="대상 선택"></div>
   </div>
+  <button type="button" class="tgt-btn mot-btn" id="motBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="motMenu" aria-label="동작 선택: 대기">
+    <span class="tgt-dot mot-ic" id="motIc" aria-hidden="true">🧍</span>
+    <span class="tgt-tx"><b>동작 선택</b><i id="motCur">동작 · 대기</i></span>
+    <svg class="tgt-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <div class="tgt-menu mot-menu" id="motMenu" data-open="false" aria-hidden="true">
+    <div id="motionList" class="mot-list" role="listbox" aria-label="동작 선택"></div>
+  </div>
 </div>
 <div class="glass-sm" id="toast" role="status" aria-live="polite"></div>
 
 <div class="panel" id="dock">
   <div id="groundBar"><span class="gl" aria-hidden="true">지형</span><div id="surfs" role="listbox" aria-label="지형(바닥)"></div></div>
-  <div id="motionBar"><span class="gl" aria-hidden="true">동작</span><div id="motions" role="listbox" aria-label="동작"></div></div>
   <div class="dock-main">
   <div id="bar" aria-label="재생 컨트롤">
     <button class="ctl glass-sm" id="playBtn" aria-label="일시정지" title="재생/일시정지 (Space)" disabled></button>
@@ -2282,12 +2315,18 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(pref
 
 // ═══════════════ 동작(모션): 대기 · 걷기 · 쪼그려앉기 ═══════════════
 // 메시·리깅은 그대로 두고 뼈(본)만 움직입니다. 대기 = 바인드 포즈(똑바로 서기) + 아주 약한 호흡, 걷기 = 기존 걷기 클립, 쪼그려앉기 = 절차적 포즈(다리 2본 IK로 발 고정).
-const MOTIONS = { idle: { name: '대기', emoji: '🧍' }, walk: { name: '걷기', emoji: '🚶' }, squat: { name: '쪼그려앉기', emoji: '🧎' } };
+// 동작 목록 (데이터 기반): 새 동작은 여기에 한 줄만 추가하면 '동작 선택' 메뉴에 자동으로 들어갑니다. category를 넣으면 분류 머리글이 표시됩니다.
+const MOTIONS = [
+  { id: 'idle', name: '대기', emoji: '🧍' },
+  { id: 'walk', name: '걷기', emoji: '🚶' },
+  { id: 'squat', name: '쪼그려앉기', emoji: '🧎' },
+];
+const MOTION_MAP = Object.fromEntries(MOTIONS.map(m => [m.id, m]));
 const MOTION_KEY = 'phindol3d.motion.v1';
 let MOTION = 'idle', MOTION_URL = false;
-try { const m = localStorage.getItem(MOTION_KEY); if (MOTIONS[m]) MOTION = m; } catch (e) { /* 무시 */ }
-try { const q = new URLSearchParams(location.search).get('motion'); if (q && MOTIONS[q]) { MOTION = q; MOTION_URL = true; } } catch (e) { /* 무시 */ }
-let SAVED_MOTION = MOTION_URL ? (() => { try { const m = localStorage.getItem(MOTION_KEY); return MOTIONS[m] ? m : 'idle'; } catch (e) { return 'idle'; } })() : MOTION;
+try { const m = localStorage.getItem(MOTION_KEY); if (MOTION_MAP[m]) MOTION = m; } catch (e) { /* 무시 */ }
+try { const q = new URLSearchParams(location.search).get('motion'); if (q && MOTION_MAP[q]) { MOTION = q; MOTION_URL = true; } } catch (e) { /* 무시 */ }
+let SAVED_MOTION = MOTION_URL ? (() => { try { const m = localStorage.getItem(MOTION_KEY); return MOTION_MAP[m] ? m : 'idle'; } catch (e) { return 'idle'; } })() : MOTION;
 const M3 = { V: () => new THREE.Vector3(), Q: () => new THREE.Quaternion() };
 function wp(o) { const e = o.matrixWorld.elements; return new THREE.Vector3(e[12], e[13], e[14]); }
 function wq(o) { const q = new THREE.Quaternion(); o.getWorldQuaternion(q); return q; }
@@ -2407,7 +2446,7 @@ function motionTargetSnap(item, m) {
 }
 let motionClock = 0;
 function setMotion(m, opt) {
-  opt = opt || {}; if (!MOTIONS[m]) return;
+  opt = opt || {}; if (!MOTION_MAP[m]) return;
   const prev = MOTION; MOTION = m;
   if (!opt.nosave) { SAVED_MOTION = m; try { localStorage.setItem(MOTION_KEY, m); } catch (e) { /* 무시 */ } }
   const item = current;
@@ -2518,41 +2557,74 @@ syncSndUI();
   if (g && SURF[g]) setGround(g, { instant: true, nosave: true }); else setGround(SND.surf, { instant: true, nosave: true }); })();
 
 
-// 동작 메뉴
-const motionsEl = $('motions');
-Object.keys(MOTIONS).forEach(id => {
-  const Mm = MOTIONS[id], b = document.createElement('button');
-  b.className = 'chip-p glass-sm'; b.dataset.id = id; b.setAttribute('role', 'option');
-  b.innerHTML = '<span class="sw em"></span><span class="tx"><b></b></span>';
-  b.querySelector('.sw').textContent = Mm.emoji; b.querySelector('b').textContent = Mm.name;
-  b.addEventListener('click', () => { setMotion(MOTION === id && id !== 'idle' ? 'idle' : id); });
-  motionsEl.appendChild(b);
-});
-function syncMotionUI() { motionsEl.querySelectorAll('.chip-p').forEach(b => { const on = b.dataset.id === MOTION; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }); }
+// 동작 메뉴 (좌측 상단 '동작 선택' 드롭다운, MOTIONS 배열 기반)
+const motionsEl = $('motionList'), motBtn = $('motBtn'), motMenu = $('motMenu');
+const CK = '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+(function buildMotionMenu() {
+  let lastCat = null, k = 0;
+  MOTIONS.forEach(Mm => {
+    if (Mm.category && Mm.category !== lastCat) {
+      const h = document.createElement('div'); h.className = 'mot-cat'; h.setAttribute('role', 'presentation'); h.textContent = Mm.category; h.style.setProperty('--i', k++);
+      motionsEl.appendChild(h);
+    }
+    if (Mm.category) lastCat = Mm.category;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mot-item'; b.dataset.id = Mm.id; b.setAttribute('role', 'option'); b.tabIndex = -1;
+    b.style.setProperty('--i', k++);
+    b.innerHTML = '<span class="mi" aria-hidden="true"></span><b></b>' + CK;
+    b.querySelector('.mi').textContent = Mm.emoji || '•'; b.querySelector('b').textContent = Mm.name;
+    b.setAttribute('aria-label', Mm.name);
+    b.addEventListener('click', () => { setMotion(Mm.id); });
+    motionsEl.appendChild(b);
+  });
+})();
+function syncMotionUI() {
+  motionsEl.querySelectorAll('.mot-item').forEach(b => { const on = b.dataset.id === MOTION; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  const Mm = MOTION_MAP[MOTION] || MOTIONS[0];
+  $('motCur').textContent = '동작 · ' + Mm.name; $('motIc').textContent = Mm.emoji || '•';
+  motBtn.setAttribute('aria-label', '동작 선택: ' + Mm.name);
+}
 syncMotionUI();
 
-
-// ── 대상 선택 드롭다운
+// ── 좌측 상단 드롭다운: 대상 선택 / 동작 선택 (한 번에 하나만 열림)
 const tgtBtn = $('tgtBtn'), tgtMenu = $('tgtMenu');
-let tgtOpen = false;
-function setTarget(open) {
-  tgtOpen = open; tgtMenu.dataset.open = String(open); tgtMenu.setAttribute('aria-hidden', String(!open));
-  tgtBtn.setAttribute('aria-expanded', String(open));
-  rosterEl.querySelectorAll('.slot').forEach(b => { b.tabIndex = open ? 0 : -1; });
-  if (open) { const a = rosterEl.querySelector('.slot[aria-selected="true"]'); if (a && matchMedia('(pointer:fine)').matches) a.focus({ preventScroll: true }); }
+let tgtOpen = false, motOpen = false;
+const DDS = {
+  tgt: { btn: tgtBtn, menu: tgtMenu, list: rosterEl, sel: '.slot' },
+  mot: { btn: motBtn, menu: motMenu, list: motionsEl, sel: '.mot-item' },
+};
+function ddItems(d) { return [...d.list.querySelectorAll(d.sel)]; }
+function setDD(key, open) {
+  const d = DDS[key];
+  if (open) for (const k in DDS) if (k !== key) setDD(k, false);
+  if (key === 'tgt') tgtOpen = open; else motOpen = open;
+  d.menu.dataset.open = String(open); d.menu.setAttribute('aria-hidden', String(!open));
+  d.btn.setAttribute('aria-expanded', String(open));
+  ddItems(d).forEach(b => { b.tabIndex = open ? 0 : -1; });
+  if (open) { const a = d.list.querySelector(d.sel + '[aria-selected="true"]'); if (a && matchMedia('(pointer:fine)').matches) a.focus({ preventScroll: true }); }
 }
-rosterEl.querySelectorAll('.slot').forEach(b => { b.tabIndex = -1; });
-tgtBtn.addEventListener('click', () => setTarget(!tgtOpen));
-rosterEl.addEventListener('click', e => { const b = e.target.closest('.slot'); if (b) { setTarget(false); tgtBtn.focus({ preventScroll: true }); } });
-document.addEventListener('pointerdown', e => { if (tgtOpen && !e.target.closest('#target')) setTarget(false); }, true);
+function setTarget(open) { setDD('tgt', open); }
+function setMotionMenu(open) { setDD('mot', open); }
+for (const k in DDS) {
+  const d = DDS[k];
+  d.btn.addEventListener('click', () => setDD(k, d.btn.getAttribute('aria-expanded') !== 'true'));
+  d.list.addEventListener('click', e => { const b = e.target.closest(d.sel); if (b) { setDD(k, false); d.btn.focus({ preventScroll: true }); } });
+}
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#target')) { if (tgtOpen) setDD('tgt', false); if (motOpen) setDD('mot', false); } }, true);
 addEventListener('keydown', e => {
-  if (!tgtOpen) { if (e.key === 'ArrowDown' && document.activeElement === tgtBtn) { e.preventDefault(); setTarget(true); } return; }
-  if (e.key === 'Escape') { setTarget(false); tgtBtn.focus({ preventScroll: true }); e.stopPropagation(); return; }
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+  const key = tgtOpen ? 'tgt' : motOpen ? 'mot' : null;
+  if (!key) {
+    for (const k in DDS) if (e.key === 'ArrowDown' && document.activeElement === DDS[k].btn) { e.preventDefault(); setDD(k, true); }
+    return;
+  }
+  const d = DDS[key];
+  if (e.key === 'Escape') { setDD(key, false); d.btn.focus({ preventScroll: true }); e.stopPropagation(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
     e.preventDefault();
-    const items = [...rosterEl.querySelectorAll('.slot')], i = items.indexOf(document.activeElement);
-    const n = e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
-    items[i < 0 ? 0 : n].focus({ preventScroll: true });
+    const items = ddItems(d), i = items.indexOf(document.activeElement), L = items.length;
+    let n = e.key === 'ArrowDown' ? (i + 1) % L : e.key === 'ArrowUp' ? (i - 1 + L) % L : e.key === 'Home' ? 0 : L - 1;
+    if (i < 0 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) n = e.key === 'ArrowDown' ? 0 : L - 1;
+    items[n].focus({ preventScroll: true }); items[n].scrollIntoView({ block: 'nearest' });
   }
 });
 
@@ -2585,7 +2657,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // 디버그/테스트용
-window.__p3d = { tg: { setTarget, get open() { return tgtOpen; } }, mo: { setMotion, get id() { return MOTION; }, MOTIONS, snapPose, boneMap }, gr: { camera, controls, PBR_MATS, loadPBR, DECO, GRASS_UNI, setGround, get id() { return GROUND; }, get env() { return ENV_CUR; }, get etw() { return etw; }, get ltw() { return tw; }, groundDisc, fade, floor, podium, bounceL, hemi, key, renderer, scene, get live() { return live; }, get st() { return st; }, get curId() { return curId; }, selectPreset, manual, PRESETS, get ls() { return (() => { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } })(); } }, fs: { FS, SHOES, SURF, SND, advance: footAdvance, reset: fsReset, render: renderWavB64, detect: (it) => it.contacts, get ac() { return ac; }, unlock: unlockAudio, synthStep, makeBus, mulberry32 }, viewInfo: () => ({ viewZ, viewS, tZ, tS, top: sheet.offsetTop }), PRESETS, selectPreset, setSheet, get light() { return live; }, ROSTER, get current() { return current; }, selectCharacter };
+window.__p3d = { tg: { setTarget, get open() { return tgtOpen; } }, mm: { setOpen: setMotionMenu, get open() { return motOpen; } }, mo: { setMotion, get id() { return MOTION; }, MOTIONS, snapPose, boneMap }, gr: { camera, controls, PBR_MATS, loadPBR, DECO, GRASS_UNI, setGround, get id() { return GROUND; }, get env() { return ENV_CUR; }, get etw() { return etw; }, get ltw() { return tw; }, groundDisc, fade, floor, podium, bounceL, hemi, key, renderer, scene, get live() { return live; }, get st() { return st; }, get curId() { return curId; }, selectPreset, manual, PRESETS, get ls() { return (() => { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } })(); } }, fs: { FS, SHOES, SURF, SND, advance: footAdvance, reset: fsReset, render: renderWavB64, detect: (it) => it.contacts, get ac() { return ac; }, unlock: unlockAudio, synthStep, makeBus, mulberry32 }, viewInfo: () => ({ viewZ, viewS, tZ, tS, top: sheet.offsetTop }), PRESETS, selectPreset, setSheet, get light() { return live; }, ROSTER, get current() { return current; }, selectCharacter };
 </script>
 </body>
 </html>
