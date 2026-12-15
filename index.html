@@ -203,8 +203,8 @@ function homeDistance() {
   const aspect = innerWidth / innerHeight;
   return aspect < 0.75 ? 4.6 : aspect < 1.1 ? 4.2 : 3.8;
 }
-const TARGET_HOME = new THREE.Vector3(0, 1.02, 0);
-const CAM_HOME = new THREE.Vector3(0, 1.28, homeDistance());
+const TARGET_HOME = new THREE.Vector3(0, 1.26, 0);
+const CAM_HOME = new THREE.Vector3(0, 1.52, homeDistance());
 camera.position.copy(CAM_HOME);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -406,7 +406,7 @@ spinBtn.addEventListener('click', () => {
   spinBtn.classList.toggle('active', controls.autoRotate);
 });
 document.getElementById('resetBtn').addEventListener('click', () => {
-  CAM_HOME.set(0, 1.28, homeDistance());
+  CAM_HOME.set(0, 1.52, homeDistance());
   camera.position.copy(CAM_HOME);
   controls.target.copy(TARGET_HOME);
 });
