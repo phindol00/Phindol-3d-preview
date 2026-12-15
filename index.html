@@ -197,6 +197,8 @@ button:not(:disabled):active{scale:.93 .89;transition:scale .09s ease-out,backgr
 .slot.ready .av{color:#fff;background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.6),rgba(255,255,255,0) 55%),var(--c)}
 .slot .nm{font-size:11.5px;font-weight:800;letter-spacing:.01em;line-height:1}
 .slot .st{font-size:9.5px;font-weight:600;color:var(--dim);line-height:1;white-space:nowrap}
+.revision-mark{display:inline-block;padding:.12em .40em;border:1px solid currentColor;border-radius:999px;
+  font-size:.68em;font-weight:800;line-height:1.1;letter-spacing:.04em;vertical-align:.16em}
 .slot.soon .nm{color:var(--ink-2)}
 .slot[aria-selected="true"] .nm{color:var(--ink)}
 .slot .av .lk{position:absolute;right:-3px;bottom:-2px;width:13px;height:13px;border-radius:50%;display:grid;place-items:center;
@@ -689,11 +691,23 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 // ═══════════════════════════════════════════════════════════════
 const ROSTER = [
   { id: 'PHIN',  label: 'PHIN (대표)',     role: '대표',   color: '#c9962e', file: 'models/PHIN.glb', shoe: 'crocs' },
-  { id: 'PULSE', label: 'PULSE (엑서봇)',  role: '엑서봇', color: '#3b3b40', file: null },
-  { id: 'NEX',   label: 'NEX (테크봇)',    role: '테크봇', color: '#3a6fd8', file: null },
   { id: 'SAVOR', label: 'SAVOR (냠부장)',  role: '냠부장', color: '#5b8a45', file: 'models/SAVOR.glb', shoe: 'trail' },
-  { id: 'MIMIC', label: 'MIMIC (밈봇)',    role: '밈봇',   color: '#e56aa0', file: null },
+  { id: 'PHIN_R1', name: 'PHIN', revision: 'R1', label: 'PHIN R1 (대표)',     role: '대표',   color: '#c9962e', file: 'models/dot-revision/PHIN.glb', shoe: 'crocs' },
+  { id: 'SAVOR_R1', name: 'SAVOR', revision: 'R1', label: 'SAVOR R1 (냠부장)', role: '냠부장', color: '#5b8a45', file: 'models/dot-revision/SAVOR.glb', shoe: 'trail' },
+  { id: 'MIMIC_R1', name: 'MIMIC', revision: 'R1', label: 'MIMIC R1 (밈봇)',   role: '밈봇',   color: '#e56aa0', file: 'models/dot-revision/MIMIC.glb', shoe: 'boots' },
 ];
+
+const characterName = entry => entry.name ?? entry.id;
+const displayName = entry => [characterName(entry), entry.revision].filter(Boolean).join(' ');
+function renderCharacterName(el, entry) {
+  el.textContent = characterName(entry);
+  if (entry.revision) {
+    const mark = document.createElement('span');
+    mark.className = 'revision-mark';
+    mark.textContent = entry.revision;
+    el.append(' ', mark);
+  }
+}
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DARK = () => document.documentElement.dataset.tone === 'dark';
@@ -1766,8 +1780,8 @@ ROSTER.forEach((entry, i) => {
   b.dataset.id = entry.id;
   b.innerHTML = '<span class="av"><span class="ini"></span><span class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span>' +
     '<span class="tx"><span class="nm"></span><span class="st"></span></span>';
-  b.querySelector('.ini').textContent = entry.id[0];
-  b.querySelector('.nm').textContent = entry.id;
+  b.querySelector('.ini').textContent = characterName(entry)[0];
+  renderCharacterName(b.querySelector('.nm'), entry);
   b.querySelector('.st').textContent = entry.file ? entry.role : '제작 중';
   b.setAttribute('aria-label', entry.label + (entry.file ? '' : ' (제작 중)'));
   b.title = entry.label + (entry.file ? '' : ' · 제작 중');
@@ -1800,9 +1814,9 @@ function showCard(entry, state, extra = {}) {
   const card = $('card');
   card.dataset.state = state;
   card.style.setProperty('--c', entry.color);
-  $('cardAv').textContent = entry.id[0];
+  $('cardAv').textContent = characterName(entry)[0];
   $('cardAv').className = 'avatar' + (state === 'ready' ? '' : ' soon');
-  $('cardName').textContent = entry.id;
+  renderCharacterName($('cardName'), entry);
   $('cardRole').textContent = entry.role;
   const badge = $('cardBadge');
   badge.className = 'badge ' + (state === 'ready' ? 'ready' : state === 'error' ? 'err' : 'soon');
@@ -1821,8 +1835,8 @@ function showCard(entry, state, extra = {}) {
   const empty = $('empty');
   empty.style.setProperty('--c', entry.color);
   $('holo').style.setProperty('--c', entry.color);
-  $('emptyName').textContent = entry.id;
-  $('emptyQ').textContent = state === 'error' ? '!' : entry.id[0];
+  renderCharacterName($('emptyName'), entry);
+  $('emptyQ').textContent = state === 'error' ? '!' : characterName(entry)[0];
   $('emptyState').textContent = state === 'error' ? '로드 실패' : '제작 중';
   $('emptyDesc').innerHTML = state === 'error'
     ? (extra.error || '모델을 불러오지 못했어요.')
@@ -1833,7 +1847,9 @@ function showCard(entry, state, extra = {}) {
   $('loader').classList.toggle('show', state === 'loading');
 }
 function setRosterActive(entry) {
-  $('tgtCur').textContent = entry.id + (entry.role ? ' · ' + entry.role : ''); $('tgtDot').style.setProperty('--c', entry.color);
+  renderCharacterName($('tgtCur'), entry);
+  if (entry.role) $('tgtCur').append(' · ' + entry.role);
+  $('tgtDot').style.setProperty('--c', entry.color);
   rosterEl.querySelectorAll('.slot').forEach(b => b.setAttribute('aria-selected', b.dataset.id === entry.id ? 'true' : 'false'));
 }
 
@@ -1852,9 +1868,9 @@ async function selectCharacter(entry) {
     showCard(entry, 'soon');
     return;
   }
-  if (!cache.has(entry.id)) { showCard(entry, 'loading'); $('loaderText').textContent = entry.id + ' 불러오는 중…'; }
+  if (!cache.has(entry.id)) { showCard(entry, 'loading'); $('loaderText').textContent = displayName(entry) + ' 불러오는 중…'; }
   try {
-    const item = await loadCharacter(entry, p => { $('loaderText').textContent = entry.id + ' 불러오는 중… ' + Math.round(p * 100) + '%'; });
+    const item = await loadCharacter(entry, p => { $('loaderText').textContent = displayName(entry) + ' 불러오는 중… ' + Math.round(p * 100) + '%'; });
     if (token !== loadToken) return;
     clearStageModel();
     current = item;
@@ -2198,7 +2214,17 @@ function allBones(g) { const a = []; g.traverse(o => { if (o.isBone) a.push(o); 
 function snapPose(g) { return allBones(g).map(b => ({ b, p: b.position.clone(), q: b.quaternion.clone() })); }
 function applySnap(s) { s.forEach(x => { x.b.position.copy(x.p); x.b.quaternion.copy(x.q); }); }
 function findSkeleton(g) { let sk = null; g.traverse(o => { if (o.isSkinnedMesh && !sk) sk = o.skeleton; }); return sk; }
-function boneMap(g) { const B = {}; g.traverse(o => { if (o.isBone) B[o.name] = o; }); return B; }
+function boneMap(g) {
+  const B = Object.create(null);
+  g.traverse(o => {
+    if (!o.isBone) return;
+    B[o.name] = o;
+    // Keep viewer poses compatible with raw and glTF-sanitized Mixamo names.
+    const mixamoName = /^mixamorig[:_ ]?([A-Z].*)$/.exec(o.name);
+    if (mixamoName) B['mixamorig' + mixamoName[1]] = o;
+  });
+  return B;
+}
 function prepMotion(item) { // 캐릭터 로드 시: 기준(바인드) 포즈와 걷기 포즈 기록용 준비
   const g = item.group, sk = findSkeleton(g); if (!sk) return null;
   const saved = snapPose(g); sk.pose(); g.updateMatrixWorld(true);
@@ -2226,6 +2252,7 @@ function buildSquat(item) {
   applySnap(M.bind); g.updateMatrixWorld(true);
   const hips = B.mixamorigHips;
   const legs = ['Left', 'Right'].map(sd => ({ sd, hip: B['mixamorig' + sd + 'UpLeg'], knee: B['mixamorig' + sd + 'Leg'], foot: B['mixamorig' + sd + 'Foot'], toe: B['mixamorig' + sd + 'ToeBase'] }));
+  if (!hips || legs.some(L => !L.hip || !L.knee || !L.foot)) return buildIdle(item);
   const feet = legs.map(L => ({ p: wp(L.foot), q: wq(L.foot) }));
   const hips0 = wp(hips);
   const legLen = legs.reduce((s, L) => s + wp(L.hip).distanceTo(wp(L.knee)) + wp(L.knee).distanceTo(wp(L.foot)), 0) / 2;

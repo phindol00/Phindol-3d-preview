@@ -9,15 +9,16 @@ UI는 PHINDOL OFFICE와 같은 Liquid Glass 스타일(큰 패널만 블러, 작�
 
 ## 현재 크루
 
-| 캐릭터 | 역할 | 상태 |
+| 캐릭터 | 역할 | 모델 |
 |---|---|---|
-| PHIN | 대표 | 준비 완료 (`models/PHIN.glb`, 웹용 경량본 · 텍스처 JPEG q95) |
-| PULSE | 엑서봇 | 제작 중 |
-| NEX | 테크봇 | 제작 중 |
-| SAVOR | 냠부장 | 준비 완료 (`models/SAVOR.glb`, 웹용 경량본 · 텍스처 JPEG q95) |
-| MIMIC | 밈봇 | 제작 중 |
+| PHIN | 대표 | 원본 · `models/PHIN.glb` |
+| SAVOR | 냠부장 | 원본 · `models/SAVOR.glb` |
+| PHIN R1 | 대표 | 수정본 · `models/dot-revision/PHIN.glb` |
+| SAVOR R1 | 냠부장 | 수정본 · `models/dot-revision/SAVOR.glb` |
+| MIMIC R1 | 밈봇 | 수정본 · `models/dot-revision/MIMIC.glb` |
 
-모델이 없는 슬롯은 "제작 중 · Coming soon" 빈 상태로 표시되고, 컨트롤은 비활성화됩니다.
+원본 두 캐릭터와 R1 수정본은 대상 선택에서 각각 고를 수 있으며, 파일과 캐시가 분리됩니다.
+R1 모델에는 `Walking` 클립이 포함됩니다. 대기와 쪼그려앉기는 기존 뷰어가 뼈로 만드는 동작입니다.
 
 ## 실행 방법
 
