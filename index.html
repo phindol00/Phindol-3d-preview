@@ -2,41 +2,106 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PHINDOL 3D 미리보기</title>
 <style>
-  * { box-sizing: border-box; margin: 0; }
-  body { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; background: #f5f5f7; color: #1d1d1f; overflow: hidden; }
-  #app { position: fixed; inset: 0; }
-  canvas { display: block; }
-  .bar {
-    position: fixed; left: 50%; transform: translateX(-50%);
-    display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center;
-    background: rgba(255,255,255,.72); backdrop-filter: blur(18px) saturate(1.6);
-    border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 8px 12px;
-    box-shadow: 0 8px 32px rgba(0,0,0,.12); z-index: 10; max-width: calc(100vw - 24px);
-  }
-  #chars { top: 16px; }
-  #controls { bottom: 16px; }
-  button {
-    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-    border: 1px solid rgba(0,0,0,.1); background: #fff; color: #1d1d1f;
-    border-radius: 999px; padding: 8px 16px; transition: all .15s;
-  }
-  button:hover { background: #f0f0f2; }
-  button.active { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
-  button:disabled { opacity: .45; cursor: default; }
-  #status {
-    position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
-    font-size: 13px; color: #6e6e73; z-index: 10; text-align: center; pointer-events: none;
+  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --glass-bg: linear-gradient(135deg, rgba(255,255,255,.58), rgba(255,255,255,.34));
+    --glass-border: rgba(255,255,255,.65);
+    --glass-shadow: 0 10px 36px rgba(0,0,0,.13), inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 0 rgba(255,255,255,.25);
+    --text: #1d1d1f;
+    --text-dim: rgba(60,60,67,.62);
+    --seg-active: rgba(255,255,255,.92);
+    --seg-active-shadow: 0 3px 12px rgba(0,0,0,.14), inset 0 1px 0 #fff;
   }
   @media (prefers-color-scheme: dark) {
-    body { background: #161617; color: #f5f5f7; }
-    .bar { background: rgba(40,40,42,.72); border-color: rgba(255,255,255,.12); }
-    button { background: #2c2c2e; color: #f5f5f7; border-color: rgba(255,255,255,.14); }
-    button:hover { background: #3a3a3c; }
-    button.active { background: #f5f5f7; color: #1d1d1f; }
-    #status { color: #a1a1a6; }
+    :root {
+      --glass-bg: linear-gradient(135deg, rgba(72,72,78,.52), rgba(44,44,48,.40));
+      --glass-border: rgba(255,255,255,.20);
+      --glass-shadow: 0 10px 36px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.06);
+      --text: #f5f5f7;
+      --text-dim: rgba(235,235,245,.58);
+      --seg-active: rgba(255,255,255,.24);
+      --seg-active-shadow: 0 3px 12px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35);
+    }
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: #f5f5f7; color: var(--text); overflow: hidden;
+  }
+  @media (prefers-color-scheme: dark) { body { background: #161617; } }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; touch-action: none; }
+
+  .glass {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(22px) saturate(1.9);
+    backdrop-filter: blur(22px) saturate(1.9);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+
+  /* 상단: 캐릭터 세그먼트 (가로 한 줄, 작게) */
+  #chars {
+    position: fixed; z-index: 10;
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    left: 50%; transform: translateX(-50%);
+    display: flex; gap: 2px; padding: 3px;
+    border-radius: 999px; white-space: nowrap;
+  }
+  #chars button {
+    font: inherit; cursor: pointer; border: 0; background: transparent; color: var(--text);
+    border-radius: 999px; padding: 6px 14px; line-height: 1.15;
+    display: flex; align-items: baseline; gap: 5px;
+    transition: background .25s ease, box-shadow .25s ease, transform .15s ease;
+  }
+  #chars button:active { transform: scale(.96); }
+  #chars .name { font-size: 14px; font-weight: 700; letter-spacing: .01em; }
+  #chars .role { font-size: 11px; font-weight: 500; color: var(--text-dim); }
+  #chars button.active { background: var(--seg-active); box-shadow: var(--seg-active-shadow); }
+
+  /* 상태: 로딩/오류 때만 작은 유리 알약으로 */
+  #status {
+    position: fixed; z-index: 10;
+    top: calc(env(safe-area-inset-top, 0px) + 58px);
+    left: 50%; transform: translateX(-50%) translateY(-4px);
+    font-size: 12px; font-weight: 500; color: var(--text-dim);
+    padding: 5px 12px; border-radius: 999px; pointer-events: none;
+    opacity: 0; transition: opacity .35s ease, transform .35s ease;
+    white-space: nowrap; max-width: calc(100vw - 32px);
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  #status.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* 하단: 컨트롤 도크 (가로 한 줄) */
+  #controls {
+    position: fixed; z-index: 10;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+    left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 2px; padding: 5px 7px;
+    border-radius: 999px; white-space: nowrap;
+    max-width: calc(100vw - 20px);
+  }
+  #controls button {
+    font: inherit; cursor: pointer; border: 0; background: transparent; color: var(--text);
+    border-radius: 999px; height: 38px; min-width: 38px; padding: 0 10px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    font-size: 13px; font-weight: 600;
+    transition: background .25s ease, box-shadow .25s ease, transform .15s ease;
+  }
+  #controls button:active { transform: scale(.93); }
+  #controls button.active { background: var(--seg-active); box-shadow: var(--seg-active-shadow); }
+  #controls svg { width: 17px; height: 17px; flex: none; }
+  #controls .divider {
+    width: 1px; height: 22px; margin: 0 4px; flex: none;
+    background: linear-gradient(rgba(0,0,0,0), rgba(120,120,128,.35), rgba(0,0,0,0));
+  }
+  #controls .speed { padding: 0 9px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 420px) {
+    #controls button { padding: 0 7px; }
+    #controls .speed { padding: 0 7px; }
+    #chars button { padding: 6px 11px; }
   }
 </style>
 <script type="importmap">
@@ -48,15 +113,21 @@
 </head>
 <body>
 <div id="app"></div>
-<div class="bar" id="chars"></div>
-<div id="status">모델 불러오는 중…</div>
-<div class="bar" id="controls">
-  <button id="playBtn">일시정지</button>
-  <button data-speed="0.5">0.5×</button>
-  <button data-speed="1" class="active">1×</button>
-  <button data-speed="1.5">1.5×</button>
-  <button id="spinBtn">자동회전</button>
-  <button id="resetBtn">시점 리셋</button>
+<nav class="glass" id="chars" aria-label="캐릭터 선택"></nav>
+<div class="glass" id="status" role="status"></div>
+<div class="glass" id="controls" aria-label="재생 컨트롤">
+  <button id="playBtn" aria-label="일시정지" title="재생/일시정지"></button>
+  <span class="divider"></span>
+  <button class="speed" data-speed="0.5">0.5×</button>
+  <button class="speed active" data-speed="1">1×</button>
+  <button class="speed" data-speed="1.5">1.5×</button>
+  <span class="divider"></span>
+  <button id="spinBtn" aria-label="자동회전" title="자동회전">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+  </button>
+  <button id="resetBtn" aria-label="시점 리셋" title="시점 리셋">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>
+  </button>
 </div>
 
 <script type="module">
@@ -74,6 +145,14 @@ const ROSTER = [
 ];
 
 const statusEl = document.getElementById('status');
+let statusTimer = null;
+function showStatus(text, sticky = false) {
+  statusEl.textContent = text;
+  statusEl.classList.add('show');
+  clearTimeout(statusTimer);
+  if (!sticky) statusTimer = setTimeout(() => statusEl.classList.remove('show'), 1600);
+}
+
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
@@ -86,11 +165,16 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(matchMedia('(prefers-color-scheme: dark)').matches ? 0x161617 : 0xf5f5f7);
 
 const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
-const CAM_HOME = new THREE.Vector3(0, 1.1, 4.2);
+// 세로 화면에서는 더 멀리서 잡아 상·하단 유리 UI에 캐릭터가 가리지 않게
+function homeDistance() {
+  const aspect = innerWidth / innerHeight;
+  return aspect < 0.75 ? 5.4 : aspect < 1.1 ? 4.7 : 4.1;
+}
+const CAM_HOME = new THREE.Vector3(0, 1.05, homeDistance());
 camera.position.copy(CAM_HOME);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 0.85, 0);
+controls.target.set(0, 0.82, 0);
 controls.enableDamping = true;
 controls.minDistance = 1.2;
 controls.maxDistance = 10;
@@ -154,11 +238,11 @@ async function fetchModelBuffer(file, onProgress) {
   return buf.buffer;
 }
 
-async function loadCharacter(entry) {
+async function loadCharacter(entry, silent = false) {
   if (cache.has(entry.id)) return cache.get(entry.id);
-  statusEl.textContent = entry.label + ' 불러오는 중… 0%';
+  if (!silent) showStatus(entry.label + ' 불러오는 중… 0%', true);
   const buf = await fetchModelBuffer(entry.file, p => {
-    statusEl.textContent = entry.label + ' 불러오는 중… ' + Math.round(p * 100) + '%';
+    if (!silent) showStatus(entry.label + ' 불러오는 중… ' + Math.round(p * 100) + '%', true);
   });
   const gltf = await loader.parseAsync(buf, '');
   const group = gltf.scene;
@@ -188,9 +272,9 @@ async function showCharacter(entry, btn) {
     current = item;
     scene.add(item.group);
     if (item.action) { item.action.paused = !playing; item.mixer.timeScale = speed; }
-    statusEl.textContent = entry.label + ' · 걷기 재생 중 (드래그 회전 · 스크롤/핀치 줌)';
+    showStatus(entry.label + ' · 걷기 재생 중');
   } catch (err) {
-    statusEl.textContent = '로드 실패: ' + err.message;
+    showStatus('로드 실패: ' + err.message, true);
     console.error(err);
   }
 }
@@ -198,21 +282,31 @@ async function showCharacter(entry, btn) {
 const charsBar = document.getElementById('chars');
 ROSTER.forEach((entry, i) => {
   const btn = document.createElement('button');
-  btn.textContent = entry.label;
+  const m = entry.label.match(/^(\S+)\s*\((.+)\)$/);
+  btn.innerHTML = m
+    ? '<span class="name"></span><span class="role"></span>'
+    : '<span class="name"></span>';
+  btn.querySelector('.name').textContent = m ? m[1] : entry.label;
+  if (m) btn.querySelector('.role').textContent = m[2];
+  btn.setAttribute('aria-label', entry.label);
   btn.addEventListener('click', () => showCharacter(entry, btn));
   charsBar.appendChild(btn);
   if (i === 0) showCharacter(entry, btn);
-  else loadCharacter(entry).catch(() => {}); // 나머지 미리 받기
+  else loadCharacter(entry, true).catch(() => {}); // 나머지 미리 받기
 });
 addEventListener('keydown', e => {
   const idx = parseInt(e.key, 10) - 1;
   if (ROSTER[idx]) showCharacter(ROSTER[idx], charsBar.children[idx]);
 });
 
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1.4"/><rect x="14" y="4.5" width="4" height="15" rx="1.4"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.04 1.04 0 0 0 8 5.14z"/></svg>';
 const playBtn = document.getElementById('playBtn');
+playBtn.innerHTML = ICON_PAUSE;
 playBtn.addEventListener('click', () => {
   playing = !playing;
-  playBtn.textContent = playing ? '일시정지' : '재생';
+  playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+  playBtn.setAttribute('aria-label', playing ? '일시정지' : '재생');
   if (current?.action) current.action.paused = !playing;
 });
 document.querySelectorAll('[data-speed]').forEach(btn => {
@@ -229,8 +323,9 @@ spinBtn.addEventListener('click', () => {
   spinBtn.classList.toggle('active', controls.autoRotate);
 });
 document.getElementById('resetBtn').addEventListener('click', () => {
+  CAM_HOME.set(0, 1.05, homeDistance());
   camera.position.copy(CAM_HOME);
-  controls.target.set(0, 0.85, 0);
+  controls.target.set(0, 0.82, 0);
 });
 
 addEventListener('resize', () => {
