@@ -198,10 +198,13 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 100);
 // 전신이 화면 중앙 하단부에 온전히 들어오도록: 타깃을 캐릭터 중심보다 높게 잡아
-// 화면상 캐릭터를 아래로 내리고, 거리는 세로 화면에서도 머리·발이 안 잘리게
+// 화면상 캐릭터를 아래로 내리고, 거리는 세로 화면에서도 머리·발이 안 잘리게.
+// 공간 앱과 같은 프레이밍: 세로 화면에서 캐릭터 높이(1.7)가 화면 높이의 약 44%
+// (머리 약 39% 지점, 발 약 83% 지점)를 차지하도록 FOV 기준으로 거리를 역산한다.
 function homeDistance() {
   const aspect = innerWidth / innerHeight;
-  return aspect < 0.75 ? 4.6 : aspect < 1.1 ? 4.2 : 3.8;
+  const fraction = aspect < 0.75 ? 0.44 : aspect < 1.1 ? 0.52 : 0.58;
+  return (1.7 / fraction / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
 }
 const TARGET_HOME = new THREE.Vector3(0, 1.26, 0);
 const CAM_HOME = new THREE.Vector3(0, 1.52, homeDistance());
@@ -322,7 +325,15 @@ async function loadCharacter(entry, silent = false) {
     if (o.isMesh) {
       o.castShadow = true;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
-      mats.forEach(m => { if (m && 'envMapIntensity' in m) m.envMapIntensity = 0.55; });
+      mats.forEach(m => {
+        if (!m) return;
+        if ('envMapIntensity' in m) m.envMapIntensity = 0.55;
+        // 비스듬한 각도에서도 텍스처 디테일이 뭉개지지 않게 이방성 필터링 최대 적용
+        const maxAniso = renderer.capabilities.getMaxAnisotropy();
+        ['map', 'normalMap', 'roughnessMap', 'metalnessMap'].forEach(k => {
+          if (m[k]) { m[k].anisotropy = maxAniso; m[k].needsUpdate = true; }
+        });
+      });
     }
   });
   const mixer = new THREE.AnimationMixer(group);
@@ -405,16 +416,24 @@ spinBtn.addEventListener('click', () => {
   controls.autoRotateSpeed = 2.0;
   spinBtn.classList.toggle('active', controls.autoRotate);
 });
+let atHome = true; // 사용자가 시점을 건드리기 전이면 리사이즈 때 프레이밍 재계산
+controls.addEventListener('start', () => { atHome = false; });
 document.getElementById('resetBtn').addEventListener('click', () => {
   CAM_HOME.set(0, 1.52, homeDistance());
   camera.position.copy(CAM_HOME);
   controls.target.copy(TARGET_HOME);
+  atHome = true;
 });
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  if (atHome) {
+    CAM_HOME.set(0, 1.52, homeDistance());
+    camera.position.copy(CAM_HOME);
+    controls.target.copy(TARGET_HOME);
+  }
 });
 
 const clock = new THREE.Clock();
