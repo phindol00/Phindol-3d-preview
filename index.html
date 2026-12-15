@@ -8,6 +8,7 @@
 <meta name="description" content="PHINDOL CREW 3D 캐릭터 미리보기 스튜디오">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%23c9962e%22/><path d=%22M12 3.5 20 8v8l-8 4.5L4 16V8z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221.8%22 stroke-linejoin=%22round%22/><path d=%22M4 8l8 4.5L20 8M12 12.5v8%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221.8%22 stroke-linejoin=%22round%22/></svg>">
 <title>PHINDOL 3D 스튜디오</title>
+<script>document.documentElement.dataset.tone=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";</script>
 <style>
 /* ═══════════════════════════════════════════════════════════════
    PHINDOL 3D STUDIO · Liquid Glass UI (PHINDOL OFFICE v48 언어)
@@ -34,8 +35,7 @@
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
 }
-@media (prefers-color-scheme: dark){
-  :root{
+:root[data-tone="dark"]{
     --ink:#f6ecd8; --ink-2:#e2cfa8; --dim:rgba(235,222,196,.62);
     --bg-1:#241b30; --bg-2:#181222; --bg-3:#0e0a15;
     --tint:linear-gradient(115deg,rgba(255,255,255,.12),rgba(255,255,255,0) 35%,rgba(242,198,109,.08) 70%,rgba(255,255,255,.1));
@@ -47,7 +47,6 @@
     --small-bg:rgba(255,255,255,.07); --small-bd:rgba(242,198,109,.26);
     --track:rgba(255,255,255,.06);
     --track-sh:inset 0 1px 2px rgba(0,0,0,.35),inset 0 -1px 0 rgba(255,255,255,.08);
-  }
 }
 html,body{height:100%}
 body{
@@ -59,13 +58,11 @@ body{
     radial-gradient(70% 55% at 50% 100%, rgba(201,150,46,.16), rgba(201,150,46,0) 70%),
     radial-gradient(120% 90% at 50% 40%, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%);
 }
-@media (prefers-color-scheme: dark){
-  body{background:
+:root[data-tone="dark"] body{background:
     radial-gradient(60% 45% at 18% 8%, rgba(125,86,196,.30), rgba(125,86,196,0) 70%),
     radial-gradient(55% 45% at 86% 12%, rgba(201,150,46,.22), rgba(201,150,46,0) 70%),
     radial-gradient(70% 55% at 50% 100%, rgba(109,74,168,.18), rgba(109,74,168,0) 70%),
     radial-gradient(120% 90% at 50% 40%, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%)}
-}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:disabled{cursor:default}
 :focus-visible{outline:2px solid rgba(201,150,46,.8);outline-offset:2px}
@@ -139,7 +136,7 @@ button:not(:disabled):active{scale:.93 .89;transition:scale .09s ease-out,backgr
 .badge.soon{color:#5a3a00;background:linear-gradient(160deg,rgba(255,244,214,.95),rgba(250,226,170,.7));border:1px solid rgba(232,196,122,.85);box-shadow:inset 0 1px 0 #fff}
 .badge.ready{color:#fff;background:linear-gradient(160deg,#8a63c9,#6d4aa8);border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
 .badge.err{color:#7a1f1f;background:linear-gradient(160deg,#ffdede,#f7bcbc);border:1px solid #f0a0a0}
-@media (prefers-color-scheme: dark){.badge.soon{color:#2b1d0c}}
+:root[data-tone="dark"] .badge.soon{color:#2b1d0c}
 #card p{font-size:12.5px;line-height:1.5;color:var(--dim);margin-top:9px}
 .meta{margin-top:12px;display:grid;gap:6px}
 .meta div{display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--dim)}
@@ -212,11 +209,9 @@ button:not(:disabled):active{scale:.93 .89;transition:scale .09s ease-out,backgr
   background:radial-gradient(120% 90% at var(--lgx) var(--lgy),rgba(255,255,255,1),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,250,240,.82));
   box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(211,169,90,.75),0 1px 2px rgba(80,60,30,.14),0 4px 12px rgba(80,60,30,.12),0 0 0 .5px rgba(201,160,90,.25)}
 .lg-ind.lg-vis{opacity:1}
-@media (prefers-color-scheme: dark){
-  .lg-ind{background:radial-gradient(120% 90% at var(--lgx) var(--lgy),rgba(255,250,230,.8),rgba(255,250,230,0) 60%),linear-gradient(180deg,#f6d993,#d3a24c);box-shadow:inset 0 1px 0 rgba(255,246,220,.9),0 0 12px rgba(242,198,109,.38)}
-  .lg-seg.lg-has>[aria-selected="true"] .nm,.lg-seg.lg-has>[aria-selected="true"] .st{color:#2b1d0c}
-  .lg-seg.lg-has>button.on{color:#2b1d0c}
-}
+:root[data-tone="dark"] .lg-ind{background:radial-gradient(120% 90% at var(--lgx) var(--lgy),rgba(255,250,230,.8),rgba(255,250,230,0) 60%),linear-gradient(180deg,#f6d993,#d3a24c);box-shadow:inset 0 1px 0 rgba(255,246,220,.9),0 0 12px rgba(242,198,109,.38)}
+:root[data-tone="dark"] .lg-seg.lg-has>[aria-selected="true"] .nm,:root[data-tone="dark"] .lg-seg.lg-has>[aria-selected="true"] .st{color:#2b1d0c}
+:root[data-tone="dark"] .lg-seg.lg-has>button.on{color:#2b1d0c}
 
 #bar{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap}
 .ctl{height:40px;min-width:40px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;flex:none}
@@ -281,6 +276,100 @@ body.no-model #hint{opacity:0}
   button:not(:disabled):active{scale:.97}
   .holo .ring,.holo .orbit,.spinner{animation:none!important}
 }
+
+/* ═══════════ 조명 (포토 스튜디오) ═══════════ */
+#dock{transition:opacity .3s ease,translate .45s cubic-bezier(.2,.9,.25,1),visibility .3s}
+#lightBtn svg{width:19px;height:19px}
+#lightSheet{
+  position:fixed;z-index:12;
+  left:calc(var(--sal) + 10px);right:calc(var(--sar) + 10px);bottom:calc(var(--sab) + 10px);
+  max-height:min(60vh,540px);border-radius:28px;display:flex;flex-direction:column;overflow:hidden;
+  opacity:0;visibility:hidden;translate:0 24px;scale:.97;
+  transition:opacity .3s ease,translate .5s cubic-bezier(.2,1.15,.3,1),scale .5s cubic-bezier(.2,1.15,.3,1),visibility .3s;
+}
+#lightSheet[data-open="true"]{opacity:1;visibility:visible;translate:0 0;scale:1}
+.ls-head{display:grid;grid-template-columns:1fr auto;gap:8px 10px;padding:12px 12px 6px 16px;align-items:center;flex:none}
+.ls-title{display:flex;align-items:baseline;gap:8px;min-width:0}
+.ls-title b{font-size:16px;font-weight:800}
+.ls-title span{font-size:12.5px;font-weight:800;background:linear-gradient(90deg,var(--gold-deep),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-tone="dark"] .ls-title span{background:linear-gradient(90deg,var(--gold-lite),var(--purple-lite));-webkit-background-clip:text;background-clip:text}
+.ls-act{display:flex;gap:6px}
+.ls-b{width:36px;height:36px;border-radius:13px;display:grid;place-items:center}
+.ls-b svg{width:16px;height:16px}
+.ls-tabs{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:15px;background:var(--track);box-shadow:var(--track-sh);gap:2px}
+.ls-tabs button{position:relative;z-index:1;height:32px;border-radius:12px;font-size:12.5px;font-weight:800;color:var(--ink-2)}
+.ls-tabs button[aria-selected="true"]{color:var(--ink)}
+:root[data-tone="dark"] .ls-tabs .lg-ind~button[aria-selected="true"]{color:#2b1d0c}
+.ls-body{overflow:auto;overscroll-behavior:contain;padding:4px 14px 10px;flex:1 1 auto;min-height:0;scrollbar-width:thin}
+#lightSheet[data-tab="presets"] .tab-manual,#lightSheet[data-tab="presets"] .diag-sliders{display:none}
+#lightSheet[data-tab="manual"] .tab-presets{display:none}
+#lightSheet[data-tab="presets"] .diag-row{display:none}
+#chips{display:grid;gap:8px;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:minmax(124px,1fr);overflow-x:auto;padding:6px 2px 8px;scroll-snap-type:x proximity;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+.chip-p{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:17px;text-align:left;scroll-snap-align:start;min-height:48px;min-width:0}
+.chip-p .sw{width:30px;height:30px;flex:none}
+.chip-p .sw svg{width:30px;height:30px;display:block}
+.chip-p .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.chip-p b{font-size:12.5px;font-weight:800;line-height:1.1;white-space:nowrap}
+.chip-p i{font-style:normal;font-size:10px;font-weight:600;color:var(--dim);line-height:1.1;white-space:nowrap}
+.chip-p.on{background:radial-gradient(120% 80% at var(--lgx) var(--lgy),rgba(255,255,255,.55),rgba(255,255,255,0) 55%),linear-gradient(180deg,#f3d48f,#d9b064 55%,#bf8f42)!important;border-color:#f6dea6!important;color:#3a2606;box-shadow:inset 0 1px 0 rgba(255,250,232,.95),inset 0 -2px 6px rgba(150,100,30,.28),0 6px 16px rgba(196,145,60,.35)!important}
+.chip-p.on i{color:rgba(58,38,6,.72)}
+.chip-p.on .sw .rg{stroke:rgba(58,38,6,.45)}
+#lsDesc{font-size:12px;line-height:1.5;color:var(--dim);margin:2px 2px 4px}
+#lsDesc em{font-style:normal;display:block;margin-top:3px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.diag-row{display:flex;gap:10px;align-items:center;padding:4px 0 2px}
+#diag{width:132px;height:132px;flex:none;touch-action:none;cursor:grab;border-radius:50%;outline-offset:3px}
+#diag:active{cursor:grabbing}
+#diag .rg{fill:none;stroke:var(--dim);stroke-width:1;stroke-dasharray:2 3;opacity:.7}
+#diag .disc{fill:var(--track);stroke:rgba(255,255,255,.4);stroke-width:.6}
+#diag .tick{stroke:var(--dim);stroke-width:.8;opacity:.5}
+#diag .lbl{font-size:6.5px;font-weight:800;fill:var(--dim);text-anchor:middle}
+.diag-sliders{flex:1;min-width:0;display:grid;gap:0}
+.rw{display:grid;grid-template-columns:48px 1fr 46px;align-items:center;gap:8px;min-height:34px}
+.rw.wide{grid-template-columns:48px 1fr 92px}
+.rw.rim{grid-template-columns:76px 1fr 44px}
+.rw label,.rw .lb{font-size:11.5px;font-weight:700;color:var(--ink-2);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.rw .v{font-size:11.5px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tab-manual{display:grid;gap:0;padding-top:2px}
+input[type="range"]{--p:50%;-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;touch-action:pan-y;cursor:pointer}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:99px;box-shadow:var(--track-sh);background:linear-gradient(90deg,var(--gold-lite),var(--gold) 70%,var(--purple)) 0/var(--p) 100% no-repeat,var(--track)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:99px;box-shadow:var(--track-sh);background:var(--track)}
+input[type="range"]::-moz-range-progress{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--gold-lite),var(--gold))}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;border:1px solid rgba(255,255,255,.85);
+  background:radial-gradient(120% 90% at var(--lgx) var(--lgy),#fff,rgba(255,255,255,.2) 60%),linear-gradient(180deg,#fffdf8,#efe4cf);
+  box-shadow:inset 0 -2px 0 rgba(211,169,90,.7),0 2px 6px rgba(80,60,30,.28),0 0 0 .5px rgba(201,160,90,.35);transition:scale .4s cubic-bezier(.26,1.9,.42,1)}
+input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.85);background:linear-gradient(180deg,#fffdf8,#efe4cf);box-shadow:0 2px 6px rgba(80,60,30,.28)}
+input[type="range"]:active::-webkit-slider-thumb{scale:1.18}
+input[type="range"]:focus-visible{outline:2px solid rgba(201,150,46,.8);outline-offset:2px;border-radius:99px}
+.tg{position:relative;flex:none;width:44px;height:26px;border-radius:99px;background:var(--track);box-shadow:var(--track-sh);transition:background .25s}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;
+  background:radial-gradient(120% 90% at var(--lgx) var(--lgy),#fff,rgba(255,255,255,.2) 60%),linear-gradient(180deg,#fffdf8,#efe4cf);
+  box-shadow:0 1px 4px rgba(80,60,30,.3);transition:translate .45s cubic-bezier(.26,1.6,.42,1)}
+.tg[aria-checked="true"]{background:linear-gradient(90deg,var(--gold-lite),var(--gold) 70%,var(--purple))}
+.tg[aria-checked="true"]::after{translate:18px 0}
+.tg.mini{width:36px;height:22px}.tg.mini::after{width:16px;height:16px}.tg.mini[aria-checked="true"]::after{translate:14px 0}
+.ls-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px 12px;border-top:1px solid rgba(160,130,80,.18)}
+.ls-foot .gz{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700;color:var(--ink-2)}
+.ls-reset{height:34px;padding:0 14px;border-radius:13px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
+.ls-reset svg{width:14px;height:14px}
+body.ls-open #hint{opacity:0}
+@media (max-width:899px){
+  body.ls-open #dock{opacity:0;visibility:hidden;translate:0 24px;pointer-events:none}
+}
+@media (min-width:900px){
+  #lightSheet{left:auto;right:calc(var(--sar) + 16px);top:calc(var(--sat) + 88px);bottom:112px;width:352px;max-height:none}
+  #chips{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-columns:auto;overflow:visible}
+  #lightSheet[data-tab="presets"] .diag-row{display:flex;justify-content:center}
+  .diag-row{gap:12px}
+}
+@media (prefers-reduced-motion: reduce){
+  #lightSheet{transition:opacity .01s,visibility .01s;translate:none;scale:1}
+  #dock{transition:opacity .01s,visibility .01s}
+  .tg::after,input[type="range"]::-webkit-slider-thumb{transition:none}
+}
+:root[data-tone="dark"] .ls-tabs button[aria-selected="true"]{color:#2b1d0c}
+#diag .disc{fill:rgba(120,96,60,.10)}
+:root[data-tone="dark"] #diag .disc{fill:rgba(255,255,255,.07)}
 </style>
 <script type="importmap">
 { "imports": {
@@ -359,11 +448,70 @@ body.no-model #hint{opacity:0}
     <button class="ctl glass-sm" id="resetBtn" aria-label="시점 초기화" title="시점 초기화" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>
     </button>
+    <button class="ctl glass-sm" id="lightBtn" aria-label="조명" title="조명 (L)" aria-expanded="false" aria-controls="lightSheet">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+    </button>
     <button class="ctl glass-sm" id="fsBtn" aria-label="전체 화면" title="전체 화면" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
     </button>
   </div>
 </div>
+
+<section class="panel" id="lightSheet" data-open="false" data-tab="presets" role="dialog" aria-label="조명 설정" inert>
+  <div class="ls-head">
+    <div class="ls-title"><b>조명</b><span id="lsCur">기본 스튜디오</span></div>
+    <div class="ls-act">
+      <button class="glass-sm ls-b" id="lsPlay" aria-label="일시정지" title="재생/일시정지" disabled></button>
+      <button class="glass-sm ls-b" id="lsClose" aria-label="닫기" title="닫기 (L)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="ls-tabs" id="lsTabs" role="tablist" aria-label="조명 보기">
+      <button role="tab" data-tab="presets" aria-selected="true">프리셋</button>
+      <button role="tab" data-tab="manual" aria-selected="false">수동 조절</button>
+    </div>
+  </div>
+  <div class="ls-body">
+    <div class="tab-presets">
+      <div id="chips" role="listbox" aria-label="조명 프리셋"></div>
+      <p id="lsDesc"></p>
+    </div>
+    <div class="diag-row">
+      <svg id="diag" viewBox="0 0 132 132" role="slider" tabindex="0" aria-label="키 라이트 방위각 (드래그)" aria-valuemin="0" aria-valuemax="360" aria-valuenow="49">
+        <circle class="disc" cx="66" cy="66" r="52"/>
+        <circle class="rg" cx="66" cy="66" r="44"/>
+        <circle class="rg" cx="66" cy="66" r="26"/>
+        <path class="tick" d="M66 14v8M66 110v8M14 66h8M110 66h8"/>
+        <text class="lbl" x="66" y="11">뒤</text>
+        <polygon id="dBeam" points="0,0 0,0 0,0" fill="#f3d48f" opacity=".22"/>
+        <line id="dLk" stroke="#c9962e" stroke-width="1" opacity=".55" x1="66" y1="66" x2="66" y2="66"/>
+        <line id="dLf" stroke="#6a8dff" stroke-width="1" opacity=".4" x1="66" y1="66" x2="66" y2="66"/>
+        <circle cx="66" cy="66" r="8.5" fill="url(#dSub)" stroke="rgba(255,255,255,.9)" stroke-width="1"/>
+        <defs><radialGradient id="dSub" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#e9d6a3"/><stop offset="1" stop-color="#8a63c9"/></radialGradient></defs>
+        <g id="dR1"><circle r="5" fill="#a98be0" stroke="#fff" stroke-width="1"/><text class="lbl" y="2.3" style="fill:#fff;font-size:6px">R</text></g>
+        <g id="dR2"><circle r="5" fill="#8a63c9" stroke="#fff" stroke-width="1"/><text class="lbl" y="2.3" style="fill:#fff;font-size:6px">R</text></g>
+        <g id="dF"><circle r="5.5" fill="#8fa8ff" stroke="#fff" stroke-width="1"/><text class="lbl" y="2.3" style="fill:#fff;font-size:6px">F</text></g>
+        <g id="dK"><circle id="dKc" r="8" fill="#ffd98a" stroke="#fff" stroke-width="1.4"/><circle r="11" fill="none" stroke="#c9962e" stroke-width="1" opacity=".5"/><text class="lbl" y="2.6" style="fill:#5a3a00;font-size:7.5px">K</text></g>
+        <g id="dCam"><path d="M0-5 5 4H-5Z" fill="var(--ink-2)" opacity=".85"/><rect x="-3" y="4.6" width="6" height="2.6" rx="1" fill="var(--ink-2)" opacity=".85"/></g>
+      </svg>
+      <div class="diag-sliders">
+        <div class="rw"><label for="sAz">방위</label><input type="range" id="sAz" min="0" max="359" step="1"><span class="v" id="vAz">49°</span></div>
+        <div class="rw"><label for="sEl">고도</label><input type="range" id="sEl" min="5" max="85" step="1"><span class="v" id="vEl">51°</span></div>
+        <div class="rw"><label for="sInt">세기</label><input type="range" id="sInt" min="0" max="200" step="1"><span class="v" id="vInt">100%</span></div>
+        <div class="rw"><label for="sK">색온도</label><input type="range" id="sK" min="2700" max="7500" step="50"><span class="v" id="vK">5600K</span></div>
+      </div>
+    </div>
+    <div class="tab-manual">
+      <div class="rw"><label for="sSoft">부드러움</label><input type="range" id="sSoft" min="0" max="100" step="1" aria-valuetext="중간"><span class="v" id="vSoft">중간</span></div>
+      <div class="rw wide"><label for="sRatio">키:필</label><input type="range" id="sRatio" min="0" max="100" step="1"><span class="v" id="vRatio">3:1</span></div>
+      <div class="rw rim"><span class="lb">림 <button class="tg mini" id="tRim" role="switch" aria-checked="true" aria-label="림 라이트 켜기/끄기"></button></span><input type="range" id="sRim" min="0" max="200" step="1" aria-label="림 세기"><span class="v" id="vRim">100%</span></div>
+    </div>
+  </div>
+  <div class="ls-foot">
+    <div class="gz"><span id="gzLbl">조명 위치 보기</span><button class="tg" id="tGizmo" role="switch" aria-checked="false" aria-labelledby="gzLbl"></button></div>
+    <button class="glass-sm ls-reset" id="bReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>초기화</button>
+  </div>
+</section>
 
 <script type="module">
 import * as THREE from 'three';
@@ -389,7 +537,7 @@ const ROSTER = [
 ];
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const DARK = () => matchMedia('(prefers-color-scheme: dark)').matches;
+const DARK = () => document.documentElement.dataset.tone === 'dark';
 const $ = id => document.getElementById(id);
 
 // ── 토스트
@@ -401,19 +549,16 @@ function toast(text, ms = 1800) {
 
 // ── 렌더러
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 900 ? 1.75 : 2)); // 모바일 DPR 상한
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.VSMShadowMap; // 키 라이트의 부드러움(radius)이 실제로 반영되는 소프트 섀도
 $('app').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-// 반사 바닥에 비치는 '하늘' 색 — 배경 CSS 톤과 맞춰 바닥이 회색으로 죽지 않게
-const SKY = () => DARK() ? 0x1d1628 : 0xf8f1e4;
-scene.background = new THREE.Color(SKY());
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
@@ -443,24 +588,26 @@ controls.minPolarAngle = 0.35;
 controls.maxPolarAngle = Math.PI / 2 - 0.04; // 바닥 아래로 내려가지 않게
 controls.autoRotateSpeed = 1.6;
 
-// ── 조명: 부드러운 스튜디오 (환경광 + 키 + 필 + 림)
-scene.add(new THREE.HemisphereLight(0xffffff, 0xe8dcc6, 0.9));
+// ── 조명 리그: 환경광 + 키(그림자) + 필 + 림 2개 — 값은 아래 '조명 엔진'이 프리셋/수동 값으로 매 프레임 갱신
+const SM_SIZE = innerWidth < 900 ? 1024 : 2048;
+const SUBJ = new THREE.Vector3(0, 0.95, 0);
+const hemi = new THREE.HemisphereLight(0xffffff, 0xe8dcc6, 0.9);
+scene.add(hemi);
 const key = new THREE.DirectionalLight(0xfff2dc, 2.4);
-key.position.set(3.2, 5.2, 2.8);
 key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048);
-key.shadow.camera.left = -2.4; key.shadow.camera.right = 2.4;
-key.shadow.camera.top = 3; key.shadow.camera.bottom = -1.2;
-key.shadow.camera.near = 1; key.shadow.camera.far = 16;
-key.shadow.bias = -0.0004;
+key.shadow.mapSize.set(SM_SIZE, SM_SIZE);
+key.shadow.camera.left = -2.6; key.shadow.camera.right = 2.6;
+key.shadow.camera.top = 3.2; key.shadow.camera.bottom = -2.4;
+key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+key.shadow.bias = -0.0002;
 key.shadow.radius = 8;
-scene.add(key);
-const fill = new THREE.DirectionalLight(0xe8e4ff, 0.8);
-fill.position.set(-3.4, 2.2, 2.6);
-scene.add(fill);
-const rim = new THREE.DirectionalLight(0xffe7b8, 1.2);
-rim.position.set(-1.2, 3.2, -3.6);
-scene.add(rim);
+key.shadow.blurSamples = innerWidth < 900 ? 8 : 14;
+key.target.position.copy(SUBJ);
+scene.add(key, key.target);
+function mkDir(c, i) { const l = new THREE.DirectionalLight(c, i); l.target.position.copy(SUBJ); scene.add(l, l.target); return l; }
+const fill = mkDir(0xe8e4ff, 0.8);
+const rim = mkDir(0xffe7b8, 1.2);
+const rim2 = mkDir(0xffe7b8, 0);
 
 // ── 반사 바닥 + 접지 그림자 + 원형 무대
 const reflectTint = () => DARK() ? 0x6a5a7a : 0xd9ccb4;
@@ -474,20 +621,13 @@ floor.rotation.x = -Math.PI / 2;
 floor.position.y = -0.004;
 scene.add(floor);
 // 반사 위에 덮는 반투명 막: 가장자리로 갈수록 배경에 녹아듦
-function fadeTexture() {
+function fadeTexture() { // 알파만 담은 라디얼 막 — 색은 프리셋(fade 색)이 정함
   const c = document.createElement('canvas'); c.width = c.height = 512;
   const g = c.getContext('2d');
-  const dark = DARK();
   const grad = g.createRadialGradient(256, 256, 40, 256, 256, 256);
-  if (dark) {
-    grad.addColorStop(0, 'rgba(22,17,31,0.42)');
-    grad.addColorStop(0.45, 'rgba(20,15,28,0.62)');
-    grad.addColorStop(1, 'rgba(14,10,21,1)');
-  } else {
-    grad.addColorStop(0, 'rgba(250,244,232,0.50)');
-    grad.addColorStop(0.45, 'rgba(246,238,222,0.66)');
-    grad.addColorStop(1, 'rgba(236,226,206,1)');
-  }
+  grad.addColorStop(0, 'rgba(255,255,255,0.50)');
+  grad.addColorStop(0.45, 'rgba(255,255,255,0.66)');
+  grad.addColorStop(1, 'rgba(255,255,255,1)');
   g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
   return new THREE.CanvasTexture(c);
 }
@@ -524,13 +664,212 @@ purpleRing.rotation.x = Math.PI / 2; purpleRing.position.y = -0.028;
 stage.add(purpleRing);
 scene.add(stage);
 
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
-  floor.material.uniforms.color.value.set(reflectTint());
-  scene.background.set(SKY());
-  fade.material.map = fadeTexture(); fade.material.needsUpdate = true;
-  shadowCatcher.material.opacity = DARK() ? 0.38 : 0.22;
-  podium.material.color.set(DARK() ? 0x2a2236 : 0xf6efe1);
-});
+// ═══════════════ 조명 엔진: 포토 스튜디오 프리셋 + 수동 조절 ═══════════════
+// 각도: 방위(az) 0°=정면(카메라 쪽) · 90°=화면 오른쪽 · 180°=뒤 · 270°=왼쪽 / 고도(el) 0°=수평 · 90°=머리 위
+function dirFrom(az, el) {
+  const a = az * Math.PI / 180, e = el * Math.PI / 180;
+  return new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
+}
+function kelvin(k) { // 색온도(K) → 색 (sRGB)
+  const t = k / 100; let r, g, b;
+  if (t <= 66) { r = 255; g = 99.4708025861 * Math.log(t) - 161.1195681661; b = t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307; }
+  else { r = 329.698727446 * Math.pow(t - 60, -0.1332047592); g = 288.1221695283 * Math.pow(t - 60, -0.0755148492); b = 255; }
+  const cl = v => Math.max(0, Math.min(255, v)) / 255;
+  return new THREE.Color().setRGB(cl(r), cl(g), cl(b), THREE.SRGBColorSpace);
+}
+const cH = h => new THREE.Color(h);
+const cL = (r, g, b) => new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace);
+const SYS_DARK = () => matchMedia('(prefers-color-scheme: dark)').matches;
+
+// 상태 한 벌 = 라이트 + 배경/바닥 톤. 프리셋은 BASE 위에 덮어쓸 값만 적는다.
+const BASE = {
+  kAz: 49, kEl: 51, kInt: 2.4, kK: 5600, kSoft: 0.55,   // 키: 방위·고도·세기·색온도·부드러움
+  fRatio: 3, fEl: 27, fK: 7500,                          // 필: 키:필 비율 · 고도 · 색온도 (방위는 키의 맞은편)
+  r1Az: 203, r1El: 38, r1Int: 1.2, r1C: cH(0xffe7b8),    // 림 1
+  r2Az: 157, r2El: 38, r2Int: 0, r2C: cH(0xffe7b8),      // 림 2
+  rimG: 1,                                               // 림 전체 배율 (0=끔)
+  ambInt: 0.9, ambSky: cH(0xffffff), ambGnd: cH(0xe8dcc6), env: 1, // 주변광 · 반사광
+  bgC: cH(0xf8f1e4), bgE: cH(0xf8f1e4), glL: cH(0x000000), glLi: 0, glR: cH(0x000000), glRi: 0, // 배경광(중앙/가장자리/좌우 글로우)
+  flr: cH(0xd9ccb4), fade: cL(0.95, 0.92, 0.86), pod: cH(0xf6efe1), shOp: 0.22, exp: 1.12
+};
+const DARK_AUTO = { bgC: cH(0x1d1628), bgE: cH(0x1d1628), flr: cH(0x6a5a7a), fade: cL(0.07, 0.055, 0.1), pod: cH(0x2a2236), shOp: 0.38 };
+
+const PRESETS = [
+  { id: 'default', name: '기본 스튜디오', tone: 'auto', S: {},
+    desc: '지금까지의 기본 룩. 우상단 키, 왼쪽 쿨톤 필, 뒤에서 따뜻한 림.' },
+  { id: 'rembrandt', name: '렘브란트', tone: 'dark',
+    desc: '키를 옆 45°·위 45°에. 그림자 쪽 뺨에 작은 삼각형 하이라이트가 생겨요.',
+    S: { kAz: 45, kEl: 45, kInt: 3.2, kK: 5200, kSoft: 0.3, fRatio: 6, fEl: 12, fK: 6500, r1Az: 215, r1El: 30, r1Int: 0.7, r1C: cH(0xffd9a8), ambInt: 0.22, ambSky: cH(0xe6dcd0), ambGnd: cH(0x3a3028), env: 0.35,
+      bgC: cH(0x46392f), bgE: cH(0x1b1613), flr: cH(0x6a5a50), fade: cH(0x17120f), pod: cH(0x3a322b), shOp: 0.55, exp: 1.1 } },
+  { id: 'butterfly', name: '버터플라이', tone: 'light',
+    desc: '키를 정면 높이 두면 코 아래에 나비 모양 그림자. 파라마운트·글래머 정석.',
+    S: { kAz: 0, kEl: 62, kInt: 3.0, kK: 5600, kSoft: 0.6, fRatio: 4, fEl: 8, fK: 5600, r1Az: 180, r1El: 35, r1Int: 0.6, r1C: cH(0xfff0dc), ambInt: 0.5, ambSky: cH(0xfff6ec), ambGnd: cH(0xd9cfc2), env: 0.7,
+      bgC: cH(0xe2ddd5), bgE: cH(0xb9b2a8), flr: cH(0xcfc6b8), fade: cH(0xc9c2b8), pod: cH(0xefe9df), shOp: 0.3, exp: 1.1 } },
+  { id: 'loop', name: '루프', tone: 'light',
+    desc: '키를 옆 30~45°, 살짝 위에. 코 그림자가 볼 쪽으로 작은 고리 모양.',
+    S: { kAz: 38, kEl: 32, kInt: 2.8, kK: 5400, kSoft: 0.5, fRatio: 4, fEl: 12, fK: 6500, r1Az: 212, r1El: 30, r1Int: 0.5, ambInt: 0.5, ambSky: cH(0xfff6ec), ambGnd: cH(0xd9cfc2), env: 0.7,
+      bgC: cH(0xeceae6), bgE: cH(0xc4c1bb), flr: cH(0xd2cbbf), fade: cH(0xd2cfc9), pod: cH(0xf2ede4), shOp: 0.28, exp: 1.1 } },
+  { id: 'split', name: '스플릿', tone: 'dark',
+    desc: '키를 정확히 옆 90°에. 얼굴을 반으로 가르는 드라마틱한 명암.',
+    S: { kAz: 90, kEl: 14, kInt: 3.2, kK: 5000, kSoft: 0.22, fRatio: 16, fEl: 8, fK: 5000, r1Int: 0, ambInt: 0.1, ambSky: cH(0xdfe3f0), ambGnd: cH(0x202024), env: 0.12,
+      bgC: cH(0x34343a), bgE: cH(0x111113), flr: cH(0x555560), fade: cH(0x1a1a1d), pod: cH(0x2c2c30), shOp: 0.6, exp: 1.1 } },
+  { id: 'clamshell', name: '클램셸', tone: 'light',
+    desc: '정면 위 키 + 아래쪽 반사판(필). 그림자가 거의 없는 매끈한 뷰티 라이팅.',
+    S: { kAz: 0, kEl: 52, kInt: 2.8, kK: 5600, kSoft: 0.9, fRatio: 2, fEl: 6, fK: 5600, r1Az: 190, r1El: 32, r1Int: 0.35, ambInt: 0.6, ambSky: cH(0xffffff), ambGnd: cH(0xe6e0d6), env: 0.8,
+      bgC: cH(0xf3f1ee), bgE: cH(0xd8d4cf), flr: cH(0xdcd6cc), fade: cH(0xe2ded8), pod: cH(0xf7f2ea), shOp: 0.18, exp: 1.1 } },
+  { id: 'rim', name: '림·백라이트', tone: 'dark',
+    desc: '뒤 양쪽에서 강한 림, 정면은 낮고 약하게. 윤곽이 빛나는 실루엣 룩.',
+    S: { kAz: 12, kEl: 10, kInt: 0.7, kK: 4600, kSoft: 0.8, fRatio: 2, fEl: 8, fK: 5000, r1Az: 148, r1El: 26, r1Int: 4.2, r1C: cH(0xdfe8ff), r2Az: 212, r2El: 26, r2Int: 4.2, r2C: cH(0xfff0dc),
+      ambInt: 0.1, ambSky: cH(0xaab4d0), ambGnd: cH(0x15161c), env: 0.22, bgC: cH(0x3b4468), bgE: cH(0x0a0b11), flr: cH(0x4a5070), fade: cH(0x0e0f16), pod: cH(0x1c1e28), shOp: 0.55, exp: 1.12 } },
+  { id: 'highkey', name: '하이키', tone: 'light',
+    desc: '흰 배경에 밝고 부드러운 광원. 대비가 낮고 산뜻한 룩.',
+    S: { kAz: 30, kEl: 40, kInt: 2.0, kK: 5800, kSoft: 0.95, fRatio: 1.3, fEl: 20, fK: 6000, r1Az: 205, r1El: 34, r1Int: 0.8, r1C: cH(0xffffff), ambInt: 1.7, ambSky: cH(0xffffff), ambGnd: cH(0xffffff), env: 1.3,
+      bgC: cH(0xffffff), bgE: cH(0xf6f6f6), flr: cH(0xffffff), fade: cH(0xfbfbfb), pod: cH(0xffffff), shOp: 0.1, exp: 1.2 } },
+  { id: 'lowkey', name: '로우키', tone: 'dark',
+    desc: '검은 배경, 단일 하드 키 하나. 어둠 속에서 빛이 깎아낸 룩.',
+    S: { kAz: 72, kEl: 26, kInt: 3.8, kK: 4800, kSoft: 0.05, fRatio: 16, fEl: 8, fK: 4800, r1Int: 0, ambInt: 0.03, ambSky: cH(0x202020), ambGnd: cH(0x000000), env: 0.05,
+      bgC: cH(0x0c0b0b), bgE: cH(0x020202), flr: cH(0x1c1a1a), fade: cH(0x060606), pod: cH(0x121010), shOp: 0.8, exp: 1.1 } },
+  { id: 'golden', name: '골든아워', tone: 'light',
+    desc: '낮게 깔린 따뜻한 태양(2800K). 긴 그림자와 황금빛 역광.',
+    S: { kAz: 105, kEl: 11, kInt: 3.4, kK: 2800, kSoft: 0.4, fRatio: 5, fEl: 30, fK: 7500, r1Az: 232, r1El: 24, r1Int: 1.0, r1C: cH(0xffb067), ambInt: 0.7, ambSky: cH(0xffe0b8), ambGnd: cH(0xd49a5c), env: 0.6,
+      bgC: cH(0xffdcae), bgE: cH(0xe9a263), glR: cH(0xffc27a), glRi: 0.35, flr: cH(0xe3b88a), fade: cH(0xefb987), pod: cH(0xf5dcbc), shOp: 0.35, exp: 1.1 } },
+  { id: 'neon', name: '네온', tone: 'dark',
+    desc: '왼쪽 퍼플, 오른쪽 틸 사이드 라이트에 골드 키 악센트. 핀돌 사이버 룩.',
+    S: { kAz: 35, kEl: 28, kInt: 1.0, kK: 3200, kSoft: 0.6, fRatio: 8, fEl: 20, fK: 6500, r1Az: 252, r1El: 18, r1Int: 3.4, r1C: cH(0x8a4dff), r2Az: 108, r2El: 18, r2Int: 3.4, r2C: cH(0x19d3c5),
+      ambInt: 0.06, ambSky: cH(0x6a4dff), ambGnd: cH(0x0a0814), env: 0.2, bgC: cH(0x1b1033), bgE: cH(0x050309), glL: cH(0x8a4dff), glLi: 0.55, glR: cH(0x19d3c5), glRi: 0.5,
+      flr: cH(0x4a3a70), fade: cH(0x07040d), pod: cH(0x181226), shOp: 0.55, exp: 1.15 } },
+];
+const PRESET_BY_ID = {}; PRESETS.forEach(p => { PRESET_BY_ID[p.id] = p; });
+function mkState(over) { const s = {}; for (const k in BASE) { const v = (over && k in over) ? over[k] : BASE[k]; s[k] = v.isColor ? v.clone() : v; } return s; }
+function cloneS(a) { const o = {}; for (const k in a) o[k] = a[k].isColor ? a[k].clone() : a[k]; return o; }
+function presetState(p) { return mkState(Object.assign({}, (p.tone === 'auto' && SYS_DARK()) ? DARK_AUTO : {}, p.S)); }
+function toneOf(p) { return p.tone === 'auto' ? (SYS_DARK() ? 'dark' : 'light') : p.tone; }
+function lerpS(a, b, t) {
+  const o = {};
+  for (const k in a) {
+    const x = a[k], y = b[k];
+    if (x.isColor) o[k] = x.clone().lerp(y, t);
+    else if (/Az$/.test(k)) { const d = ((y - x + 540) % 360) - 180; o[k] = (x + d * t + 360) % 360; }
+    else o[k] = x + (y - x) * t;
+  }
+  return o;
+}
+function setTone(t) { document.documentElement.dataset.tone = t; }
+
+// 배경광: 캔버스 라디얼 그라데이션(중앙→가장자리) + 좌우 글로우를 scene.background 로
+const bgCv = document.createElement('canvas'); bgCv.width = bgCv.height = 256;
+const bgCtx = bgCv.getContext('2d');
+const bgTex = new THREE.CanvasTexture(bgCv); bgTex.colorSpace = THREE.SRGBColorSpace;
+scene.background = bgTex;
+function rgba(c, a) { const h = c.getHex(); return 'rgba(' + ((h >> 16) & 255) + ',' + ((h >> 8) & 255) + ',' + (h & 255) + ',' + a.toFixed(3) + ')'; }
+function paintBg(s) {
+  const g = bgCtx, W = 256;
+  const gr = g.createRadialGradient(W / 2, W * 0.46, 0, W / 2, W * 0.46, W * 0.8);
+  gr.addColorStop(0, '#' + s.bgC.getHexString()); gr.addColorStop(1, '#' + s.bgE.getHexString());
+  g.fillStyle = gr; g.fillRect(0, 0, W, W);
+  [[0.04, s.glL, s.glLi], [0.96, s.glR, s.glRi]].forEach(function (q) {
+    if (q[2] < 0.01) return;
+    const gg = g.createRadialGradient(q[0] * W, W * 0.55, 0, q[0] * W, W * 0.55, W * 0.62);
+    gg.addColorStop(0, rgba(q[1], q[2])); gg.addColorStop(1, rgba(q[1], 0));
+    g.fillStyle = gg; g.fillRect(0, 0, W, W);
+  });
+  bgTex.needsUpdate = true;
+}
+
+// 조명 위치 기즈모 (조명 위치 보기)
+const gz = new THREE.Group(); gz.visible = false; scene.add(gz);
+function mkGz() {
+  const g = new THREE.Group();
+  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.92, toneMapped: false });
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1, 1)), new THREE.LineBasicMaterial({ color: 0x3a2a55, transparent: true, opacity: 0.85 }));
+  const bm = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, toneMapped: false });
+  const beam = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, 1)]), bm);
+  g.add(p, e, beam); g.userData = { m: m, bm: bm, beam: beam }; gz.add(g); return g;
+}
+const gzK = mkGz(), gzF = mkGz(), gzR1 = mkGz(), gzR2 = mkGz();
+function placeGz(g, az, el, d, w, h, color, on) {
+  g.visible = on;
+  if (!on) return;
+  g.position.copy(SUBJ).addScaledVector(dirFrom(az, el), d);
+  g.lookAt(SUBJ); g.scale.set(w, h, 1);
+  g.userData.m.color.copy(color); g.userData.bm.color.copy(color); g.userData.beam.scale.z = d;
+}
+function updateGizmos(s) {
+  placeGz(gzK, s.kAz, s.kEl, 3.4, 0.35 + s.kSoft * 0.85, 0.35 + s.kSoft * 0.85, key.color, s.kInt > 0.02);
+  placeGz(gzF, (360 - s.kAz) % 360, s.fEl, 3.4, 0.5, 0.5, fill.color, fill.intensity > 0.02);
+  placeGz(gzR1, s.r1Az, s.r1El, 3.4, 0.22, 0.9, rim.color, rim.intensity > 0.02);
+  placeGz(gzR2, s.r2Az, s.r2El, 3.4, 0.22, 0.9, rim2.color, rim2.intensity > 0.02);
+}
+
+// 환경 반사 배율 (모델·단상 재질 envMapIntensity 에 곱함)
+let LIGHT_ENV = 1;
+const envMats = new Set();
+function registerEnvMat(m) { if (m.userData.envBase === undefined) m.userData.envBase = m.envMapIntensity; envMats.add(m); m.envMapIntensity = m.userData.envBase * LIGHT_ENV; }
+registerEnvMat(podium.material);
+
+function applyState(s) {
+  key.position.copy(SUBJ).addScaledVector(dirFrom(s.kAz, s.kEl), 6);
+  key.color.copy(kelvin(s.kK)); key.intensity = s.kInt;
+  key.shadow.radius = 2 + s.kSoft * 14;
+  fill.position.copy(SUBJ).addScaledVector(dirFrom((360 - s.kAz) % 360, s.fEl), 6);
+  fill.color.copy(kelvin(s.fK)); fill.intensity = s.kInt / Math.max(1, s.fRatio);
+  rim.position.copy(SUBJ).addScaledVector(dirFrom(s.r1Az, s.r1El), 6);
+  rim.color.copy(s.r1C); rim.intensity = s.r1Int * s.rimG;
+  rim2.position.copy(SUBJ).addScaledVector(dirFrom(s.r2Az, s.r2El), 6);
+  rim2.color.copy(s.r2C); rim2.intensity = s.r2Int * s.rimG;
+  hemi.intensity = s.ambInt; hemi.color.copy(s.ambSky); hemi.groundColor.copy(s.ambGnd);
+  LIGHT_ENV = s.env; envMats.forEach(function (m) { m.envMapIntensity = m.userData.envBase * s.env; });
+  renderer.toneMappingExposure = s.exp;
+  paintBg(s);
+  floor.material.uniforms.color.value.copy(s.flr);
+  fade.material.color.copy(s.fade);
+  podium.material.color.copy(s.pod);
+  shadowCatcher.material.opacity = s.shOp * (1 - 0.3 * s.kSoft);
+  if (gz.visible) updateGizmos(s);
+}
+
+// 상태 · 전환(약 500ms) · 저장
+const LS_KEY = 'phindol3d.light.v1';
+let st = null, live = null, tw = null, curId = 'default', baseId = 'default';
+function goTo(target, ms, tone) {
+  st = target;
+  if (REDUCED || ms <= 0 || !live) { live = cloneS(target); tw = null; applyState(live); if (tone) setTone(tone); return; }
+  tw = { from: cloneS(live), to: target, t0: performance.now(), ms: ms, tone: tone || null };
+}
+function lightTick() {
+  if (!tw) return;
+  const t = Math.min(1, (performance.now() - tw.t0) / tw.ms);
+  const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  live = lerpS(tw.from, tw.to, e); applyState(live);
+  if (tw.tone && t >= 0.5) { setTone(tw.tone); tw.tone = null; }
+  if (sheetOpen) drawDiag();
+  if (t >= 1) { tw = null; }
+}
+function saveLight() {
+  try {
+    const o = curId === 'custom'
+      ? { id: 'custom', base: baseId, c: { kAz: st.kAz, kEl: st.kEl, kInt: st.kInt, kK: st.kK, kSoft: st.kSoft, fRatio: st.fRatio, rimG: st.rimG } }
+      : { id: curId };
+    localStorage.setItem(LS_KEY, JSON.stringify(o));
+  } catch (e) { /* 저장 불가 환경 무시 */ }
+}
+function selectPreset(id, opt) {
+  const p = PRESET_BY_ID[id]; if (!p) return;
+  opt = opt || {};
+  curId = id; baseId = id;
+  goTo(presetState(p), opt.instant ? 0 : 500, toneOf(p));
+  syncUI();
+  if (!opt.nosave) saveLight();
+  if (!opt.silent) toast('조명 · ' + p.name, 1400);
+}
+function manual(patch) {
+  if (tw) { st = cloneS(live); tw = null; }
+  if (curId !== 'custom') { baseId = curId; curId = 'custom'; }
+  Object.assign(st, patch);
+  live = cloneS(st); applyState(live);
+  syncUI(); saveLight();
+}
 
 // ── 모델 로딩
 // 스키닝 메시는 뼈대 변형까지 반영한 바운딩 박스로 계산 (setFromObject 는 바인드 포즈 기준이라 어긋날 수 있음)
@@ -626,7 +965,7 @@ async function loadCharacter(entry, onProgress = () => {}) {
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       mats.forEach(m => {
         if (!m) return;
-        if ('envMapIntensity' in m) m.envMapIntensity = 0.6;
+        if ('envMapIntensity' in m) { m.userData.envBase = 0.6; registerEnvMat(m); }
         const maxAniso = renderer.capabilities.getMaxAnisotropy();
         ['map', 'normalMap', 'roughnessMap', 'metalnessMap'].forEach(k => {
           if (m[k]) { m[k].anisotropy = maxAniso; m[k].needsUpdate = true; }
@@ -813,6 +1152,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  applyView(); if (typeof refit === "function") refit();
   if (atHome) resetView();
 });
 
@@ -873,6 +1213,189 @@ if (!REDUCED) {
   }, { passive: true });
 }
 
+// ═══════════════ 조명 UI (프리셋 칩 · 수동 조절 · 상단 다이어그램) ═══════════════
+const lightBtn = $('lightBtn'), sheet = $('lightSheet'), chipsEl = $('chips'), lsPlay = $('lsPlay');
+let sheetOpen = false;
+const mobileLayout = () => innerWidth < 900;
+function miniSvg(az) {
+  const a = az * Math.PI / 180, x = 15 + Math.sin(a) * 10.5, y = 15 + Math.cos(a) * 10.5;
+  return '<svg viewBox="0 0 30 30" aria-hidden="true"><circle class="rg" cx="15" cy="15" r="10.5" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.2"/>' +
+    '<circle cx="15" cy="15" r="3.4" fill="#8a63c9"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.2" fill="#ffd98a" stroke="#fff" stroke-width="1.2"/></svg>';
+}
+PRESETS.forEach(function (p) {
+  const b = document.createElement('button');
+  b.className = 'chip-p glass-sm'; b.dataset.id = p.id; b.setAttribute('role', 'option');
+  b.innerHTML = '<span class="sw">' + miniSvg(p.S.kAz !== undefined ? p.S.kAz : BASE.kAz) + '</span><span class="tx"><b></b><i></i></span>';
+  const s0 = Object.assign({}, BASE, p.S);
+  b.querySelector('b').textContent = p.name;
+  b.querySelector('i').textContent = Math.round(s0.kAz) + '° · ' + Math.round(s0.kEl) + '° · ' + (Math.round(s0.kK / 100) * 100) + 'K';
+  b.addEventListener('click', function () { selectPreset(p.id); });
+  chipsEl.appendChild(b);
+});
+const chipCustom = document.createElement('button');
+chipCustom.className = 'chip-p glass-sm'; chipCustom.dataset.id = 'custom'; chipCustom.setAttribute('role', 'option');
+chipCustom.innerHTML = '<span class="sw">' + miniSvg(180) + '</span><span class="tx"><b>커스텀</b><i>수동 조절</i></span>';
+chipCustom.addEventListener('click', function () { setTab('manual'); });
+chipsEl.appendChild(chipCustom);
+
+function fmtRatio(r) { return (r >= 10 ? r.toFixed(0) : r.toFixed(1).replace('.0', '')) + ':1'; }
+function softWord(s) { return s < 0.34 ? '하드' : s < 0.67 ? '중간' : '소프트'; }
+function setRange(id, v) {
+  const el = $(id); el.value = v;
+  const mn = +el.min, mx = +el.max; el.style.setProperty('--p', ((v - mn) / (mx - mn) * 100).toFixed(1) + '%');
+}
+let lastRim = 1;
+function syncUI() {
+  const p = PRESET_BY_ID[curId], s = st;
+  const nm = curId === 'custom' ? '커스텀' : p.name;
+  $('lsCur').textContent = nm;
+  chipsEl.querySelectorAll('.chip-p').forEach(function (b) { const on = b.dataset.id === curId; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  const stops = Math.log2(Math.max(1, s.fRatio));
+  const sum = '키 ' + Math.round(s.kAz) + '° · 고도 ' + Math.round(s.kEl) + '° · ' + (Math.round(s.kK / 50) * 50) + 'K · 키:필 ' + fmtRatio(s.fRatio) + ' (' + stops.toFixed(1) + '스톱)';
+  const d = $('lsDesc');
+  d.textContent = curId === 'custom' ? '수동으로 조절한 조명이에요. 기반 프리셋: ' + PRESET_BY_ID[baseId].name : p.desc;
+  const em = document.createElement('em'); em.textContent = sum; d.appendChild(em);
+  setRange('sAz', Math.round(s.kAz) % 360); $('vAz').textContent = Math.round(s.kAz) + '°';
+  setRange('sEl', Math.round(s.kEl)); $('vEl').textContent = Math.round(s.kEl) + '°';
+  setRange('sInt', Math.round(s.kInt / 2.4 * 100)); $('vInt').textContent = Math.round(s.kInt / 2.4 * 100) + '%';
+  setRange('sK', Math.round(s.kK / 50) * 50); $('vK').textContent = (Math.round(s.kK / 50) * 50) + 'K';
+  setRange('sSoft', Math.round(s.kSoft * 100)); $('vSoft').textContent = softWord(s.kSoft);
+  $('sSoft').setAttribute('aria-valuetext', softWord(s.kSoft) + ' ' + Math.round(s.kSoft * 100) + '%');
+  setRange('sRatio', Math.round(Math.log2(Math.max(1, s.fRatio)) * 25)); $('vRatio').textContent = fmtRatio(s.fRatio) + ' · ' + stops.toFixed(1) + '스톱';
+  setRange('sRim', Math.round(s.rimG * 100)); $('vRim').textContent = s.rimG > 0.005 ? Math.round(s.rimG * 100) + '%' : '꺼짐';
+  $('tRim').setAttribute('aria-checked', String(s.rimG > 0.005)); if (s.rimG > 0.005) lastRim = s.rimG;
+  $('diag').setAttribute('aria-valuenow', String(Math.round(s.kAz)));
+  drawDiag();
+}
+
+// 입력 → 수동 값 (프리셋 라벨이 '커스텀'으로 바뀜)
+$('sAz').addEventListener('input', function (e) { manual({ kAz: +e.target.value }); });
+$('sEl').addEventListener('input', function (e) { manual({ kEl: +e.target.value }); });
+$('sInt').addEventListener('input', function (e) { manual({ kInt: +e.target.value / 100 * 2.4 }); });
+$('sK').addEventListener('input', function (e) { manual({ kK: +e.target.value }); });
+$('sSoft').addEventListener('input', function (e) { manual({ kSoft: +e.target.value / 100 }); });
+$('sRatio').addEventListener('input', function (e) { manual({ fRatio: Math.pow(2, +e.target.value / 25) }); });
+$('sRim').addEventListener('input', function (e) { manual({ rimG: +e.target.value / 100 }); });
+$('tRim').addEventListener('click', function () { manual({ rimG: st.rimG > 0.005 ? 0 : (lastRim || 1) }); });
+$('tGizmo').addEventListener('click', function (e) {
+  const on = e.currentTarget.getAttribute('aria-checked') !== 'true';
+  e.currentTarget.setAttribute('aria-checked', String(on)); gz.visible = on; if (on) updateGizmos(live);
+});
+$('bReset').addEventListener('click', function () { selectPreset('default'); });
+
+// 상단 다이어그램 (위에서 본 구도 · 정면=아래). 키 라이트를 드래그하면 방위가 바뀜
+const diag = $('diag');
+function P(az, r) { const a = az * Math.PI / 180; return [66 + Math.sin(a) * r, 66 + Math.cos(a) * r]; }
+function put(id, az, r, scale) { const q = P(az, r); $(id).setAttribute('transform', 'translate(' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ')' + (scale ? ' scale(' + scale.toFixed(2) + ')' : '')); return q; }
+function drawDiag() {
+  const s = live; if (!s) return;
+  const op = function (i) { return Math.max(0.25, Math.min(1, 0.3 + i / 3)); };
+  const kq = put('dK', s.kAz, 44, 0.8 + s.kSoft * 0.5);
+  $('dKc').setAttribute('fill', '#' + key.color.getHexString());
+  $('dK').style.opacity = s.kInt > 0.02 ? op(s.kInt) : 0.25;
+  const fq = put('dF', (360 - s.kAz) % 360, 36, 0.85);
+  $('dF').style.opacity = fill.intensity > 0.02 ? op(fill.intensity * 2) : 0.2;
+  put('dR1', s.r1Az, 44, 0.9); $('dR1').style.opacity = rim.intensity > 0.02 ? op(s.r1Int * s.rimG) : 0.12;
+  put('dR2', s.r2Az, 44, 0.9); $('dR2').style.opacity = rim2.intensity > 0.02 ? op(s.r2Int * s.rimG) : 0.12;
+  const lk = $('dLk'); lk.setAttribute('x2', kq[0].toFixed(1)); lk.setAttribute('y2', kq[1].toFixed(1));
+  const lf = $('dLf'); lf.setAttribute('x2', fq[0].toFixed(1)); lf.setAttribute('y2', fq[1].toFixed(1));
+  const dx = 66 - kq[0], dy = 66 - kq[1], dl = Math.hypot(dx, dy) || 1, nx = -dy / dl, ny = dx / dl, w = 2 + s.kSoft * 8;
+  $('dBeam').setAttribute('points', (kq[0] + nx * w).toFixed(1) + ',' + (kq[1] + ny * w).toFixed(1) + ' ' + (kq[0] - nx * w).toFixed(1) + ',' + (kq[1] - ny * w).toFixed(1) + ' 66,66');
+  $('dBeam').setAttribute('fill', '#' + key.color.getHexString());
+}
+let lastCamAz = -999;
+function updateDiagCam() {
+  const az = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z) * 180 / Math.PI;
+  if (Math.abs(az - lastCamAz) < 0.4) return; lastCamAz = az;
+  const q = P(az, 57); $('dCam').setAttribute('transform', 'translate(' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ') rotate(' + (-az).toFixed(1) + ')');
+}
+let dragging = false;
+function azFromEvent(e) {
+  const r = diag.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * 132 - 66, y = (e.clientY - r.top) / r.height * 132 - 66;
+  return ((Math.atan2(x, y) * 180 / Math.PI) + 360) % 360;
+}
+diag.addEventListener('pointerdown', function (e) { dragging = true; diag.setPointerCapture(e.pointerId); manual({ kAz: Math.round(azFromEvent(e)) % 360 }); e.preventDefault(); });
+diag.addEventListener('pointermove', function (e) { if (dragging) manual({ kAz: Math.round(azFromEvent(e)) % 360 }); });
+diag.addEventListener('pointerup', function () { dragging = false; });
+diag.addEventListener('pointercancel', function () { dragging = false; });
+diag.addEventListener('keydown', function (e) {
+  const step = e.shiftKey ? 15 : 5; let d = 0;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowUp') d = step; else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') d = -step; else return;
+  e.preventDefault(); manual({ kAz: (Math.round(st.kAz) + d + 360) % 360 });
+});
+
+// 시트 열기/닫기 · 탭
+function setTab(t) {
+  sheet.dataset.tab = t;
+  $('lsTabs').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === t)); });
+  requestAnimationFrame(refit);
+}
+$('lsTabs').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { setTab(b.dataset.tab); }); });
+function setSheet(open) {
+  sheetOpen = open;
+  sheet.dataset.open = String(open); sheet.inert = !open;
+  lightBtn.classList.toggle('on', open); lightBtn.setAttribute('aria-expanded', String(open));
+  document.body.classList.toggle('ls-open', open);
+  if (open) drawDiag();
+  requestAnimationFrame(refit);
+}
+lightBtn.addEventListener('click', function () { setSheet(!sheetOpen); });
+$('lsClose').addEventListener('click', function () { setSheet(false); });
+lsPlay.addEventListener('click', function () { playBtn.click(); });
+function syncPlay() { lsPlay.disabled = playBtn.disabled; if (lsPlay.dataset.p !== String(playing)) { lsPlay.dataset.p = String(playing); lsPlay.innerHTML = playing ? ICON_PAUSE : ICON_PLAY; lsPlay.setAttribute('aria-label', playing ? '일시정지' : '재생'); } }
+addEventListener('keydown', function (e) {
+  if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey) return;
+  if (e.key === 'l' || e.key === 'L') setSheet(!sheetOpen);
+  if (e.key === 'Escape' && sheetOpen) setSheet(false);
+});
+
+// 시트가 열리면(모바일) 3D 화면을 위로 올리고 살짝 줄여 캐릭터 전신이 가려지지 않게 함
+let viewZ = 1, viewS = 0, tZ = 1, tS = 0;
+function refit() {
+  if (!sheetOpen || !mobileLayout()) { tZ = 1; tS = 0; return; }
+  const H = innerHeight, W = innerWidth;
+  const tc = camera.clone(); tc.zoom = 1; tc.clearViewOffset(); tc.aspect = W / H; tc.updateProjectionMatrix(); tc.updateMatrixWorld(true);
+  const pr = function (y) { const v = new THREE.Vector3(0, y, 0).project(tc); return (1 - v.y) / 2 * H; };
+  const yH = pr(1.95), yF = pr(0.0);
+  const A = 72, B = sheet.offsetTop - 10;
+  if (B - A < 120) { tZ = 1; tS = 0; return; }
+  const z = Math.max(0.4, Math.min(1, (B - A) / (yF - yH) * 0.97));
+  const cy = H / 2, yc = (yH + yF) / 2;
+  tZ = z; tS = cy + z * (yc - cy) - (A + B) / 2;
+}
+function applyView() {
+  camera.zoom = viewZ;
+  if (Math.abs(viewS) < 0.5) camera.clearViewOffset(); else camera.setViewOffset(innerWidth, innerHeight, 0, viewS, innerWidth, innerHeight);
+  camera.updateProjectionMatrix();
+}
+let lastVT = performance.now();
+function viewTick() {
+  if (sheetOpen) syncPlay();
+  if (Math.abs(viewZ - tZ) < 0.001 && Math.abs(viewS - tS) < 0.3) lastVT = performance.now();
+  if (Math.abs(viewZ - tZ) < 0.001 && Math.abs(viewS - tS) < 0.3) { if (viewZ !== tZ || viewS !== tS) { viewZ = tZ; viewS = tS; applyView(); } return; }
+  const now = performance.now(), dtv = Math.min(0.25, (now - lastVT) / 1000); lastVT = now;
+  const k = REDUCED ? 1 : 1 - Math.exp(-dtv * 9); viewZ += (tZ - viewZ) * k; viewS += (tS - viewS) * k; applyView();
+}
+new ResizeObserver(function () { if (sheetOpen) refit(); }).observe(sheet);
+makeSeg($('lsTabs'), '[aria-selected="true"]');
+matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+  if (curId !== 'custom' && PRESET_BY_ID[curId].tone === 'auto') selectPreset(curId, { silent: true, nosave: true });
+});
+
+// 시작: 저장된 프리셋 복원 (?light=<id> 로 강제 지정 가능)
+(function bootLight() {
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { saved = null; }
+  const q = new URLSearchParams(location.search).get('light');
+  if (q && PRESET_BY_ID[q]) { selectPreset(q, { instant: true, silent: true, nosave: true }); }
+  else if (saved && saved.id === 'custom' && PRESET_BY_ID[saved.base]) {
+    const p = PRESET_BY_ID[saved.base];
+    const s = presetState(p); Object.assign(s, saved.c || {});
+    baseId = saved.base; curId = 'custom'; goTo(s, 0, toneOf(p)); syncUI();
+  } else if (saved && PRESET_BY_ID[saved.id]) { selectPreset(saved.id, { instant: true, silent: true, nosave: true }); }
+  else { selectPreset('default', { instant: true, silent: true, nosave: true }); }
+})();
+
 // ── 시작
 selectCharacter(ROSTER.find(e => e.file) || ROSTER[0]);
 
@@ -886,12 +1409,15 @@ renderer.setAnimationLoop(() => {
     $('progFill').style.width = (t / dur * 100).toFixed(1) + '%';
     $('progTime').textContent = t.toFixed(2) + 's / ' + dur.toFixed(2) + 's · ' + speed + '×';
   }
+  lightTick();
+  viewTick();
   controls.update();
+  if (sheetOpen) updateDiagCam();
   renderer.render(scene, camera);
 });
 
 // 디버그/테스트용
-window.__p3d = { ROSTER, get current() { return current; }, selectCharacter };
+window.__p3d = { viewInfo: () => ({ viewZ, viewS, tZ, tS, top: sheet.offsetTop }), PRESETS, selectPreset, setSheet, get light() { return live; }, ROSTER, get current() { return current; }, selectCharacter };
 </script>
 </body>
 </html>
