@@ -9,18 +9,22 @@ UI는 PHINDOL OFFICE와 같은 Liquid Glass 스타일(큰 패널만 블러, 작�
 
 ## 현재 크루
 
-| 캐릭터 | 역할 | 모델 |
-|---|---|---|
-| PHIN | 대표 | 원본 · `models/PHIN.glb` |
-| SAVOR | 냠부장 | 원본 · `models/SAVOR.glb` |
-| PHIN R1 | 대표 | 수정본 · `models/dot-revision/PHIN.glb` |
-| SAVOR R1 | 냠부장 | 수정본 · `models/dot-revision/SAVOR.glb` |
-| MIMIC R2 | 밈봇 | 수정본 · `models/dot-revision/MIMIC-R2.glb` |
-| NEX R1 | 테크봇 | 첫 웹 버전 · `models/dot-revision/NEX-R1.glb` |
-| PULSE R2 | 엑서봇 | 손·카메라 자세 수정 · `models/dot-revision/PULSE-R2.glb` |
-
-원본 두 캐릭터와 R1·R2 수정본은 대상 선택에서 각각 고를 수 있으며, 파일과 캐시가 분리됩니다.
+| 캐릭터 | 역할 | 뷰어가 쓰는 파일 (압축본) | 원본 |
+|---|---|---|---|
+| PHIN R1 (기본 선택) | 대표 | `models/opt/PHIN.glb` | `models/dot-revision/PHIN.glb` |
+| SAVOR R1 | 냠부장 | `models/opt/SAVOR.glb` | `models/dot-revision/SAVOR.glb` |
+| MIMIC R2 | 밈봇 | `models/opt/MIMIC-R2.glb` | `models/dot-revision/MIMIC-R2.glb` |
+| NEX R1 | 테크봇 | `models/opt/NEX-R1.glb` | `models/dot-revision/NEX-R1.glb` |
+| PULSE R2 | 엑서봇 | `models/opt/PULSE-R2.glb` | `models/dot-revision/PULSE-R2.glb` |
 R1·R2 모델에는 `Walking` 클립이 포함됩니다. 대기와 쪼그려앉기는 기존 뷰어가 뼈로 만드는 동작입니다. PULSE R2는 전용 대기 자세를 쓰며, 쪼그려앉을 때 오른손의 카메라 쥐는 자세를 유지합니다.
+
+이전 원본 PHIN·SAVOR(`models/PHIN.glb`, `models/SAVOR.glb`)는 R1로 대체되어 삭제했습니다(git 태그 `pre-perf-greet` 에 남아 있음).
+`?char=PHIN_R1|SAVOR_R1|MIMIC_R2|NEX_R1|PULSE_R2` 로 시작 캐릭터를 고를 수 있고, 마지막 선택은 저장됩니다. 없는 ID는 PHIN R1 로 열립니다.
+
+### 모델 압축
+`models/opt/` 는 원본과 같은 2048px 텍스처를 WebP(q92)로, 지오메트리를 Draco로 압축한 사본입니다
+(gltf-transform `webp --quality 92` → `draco`). 디코더는 three 0.160 과 같은 CDN 버전에서 불러옵니다.
+원본 GLB를 수정했다면 같은 명령으로 `models/opt/` 를 다시 만들어 주세요.
 
 ## 실행 방법
 
