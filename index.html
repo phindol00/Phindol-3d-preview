@@ -42,23 +42,23 @@
     box-shadow: var(--glass-shadow);
   }
 
-  /* 상단: 캐릭터 세그먼트 (가로 한 줄, 작게) */
+  /* 왼쪽 가장자리: 캐릭터 전환 (세로 캡슐, 중앙 비움) */
   #chars {
     position: fixed; z-index: 10;
-    top: calc(env(safe-area-inset-top, 0px) + 10px);
-    left: 50%; transform: translateX(-50%);
-    display: flex; gap: 2px; padding: 3px;
-    border-radius: 999px; white-space: nowrap;
+    left: calc(env(safe-area-inset-left, 0px) + 8px);
+    top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 2px; padding: 4px;
+    border-radius: 30px; white-space: nowrap;
   }
   #chars button {
     font: inherit; cursor: pointer; border: 0; background: transparent; color: var(--text);
-    border-radius: 999px; padding: 6px 14px; line-height: 1.15;
-    display: flex; align-items: baseline; gap: 5px;
+    border-radius: 24px; padding: 9px 4px; line-height: 1.15; width: 54px;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
     transition: background .25s ease, box-shadow .25s ease, transform .15s ease;
   }
-  #chars button:active { transform: scale(.96); }
-  #chars .name { font-size: 14px; font-weight: 700; letter-spacing: .01em; }
-  #chars .role { font-size: 11px; font-weight: 500; color: var(--text-dim); }
+  #chars button:active { transform: scale(.94); }
+  #chars .name { font-size: 12.5px; font-weight: 700; letter-spacing: .01em; }
+  #chars .role { font-size: 10px; font-weight: 500; color: var(--text-dim); }
   #chars button.active { background: var(--seg-active); box-shadow: var(--seg-active-shadow); }
 
   /* 상태: 로딩/오류 때만 작은 유리 알약으로 */
@@ -74,35 +74,29 @@
   }
   #status.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* 하단: 컨트롤 도크 (가로 한 줄) */
+  /* 오른쪽 가장자리: 컨트롤 (세로 캡슐, 중앙 비움) */
   #controls {
     position: fixed; z-index: 10;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
-    left: 50%; transform: translateX(-50%);
-    display: flex; align-items: center; gap: 2px; padding: 5px 7px;
-    border-radius: 999px; white-space: nowrap;
-    max-width: calc(100vw - 20px);
+    right: calc(env(safe-area-inset-right, 0px) + 8px);
+    top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px;
+    border-radius: 30px; white-space: nowrap;
   }
   #controls button {
     font: inherit; cursor: pointer; border: 0; background: transparent; color: var(--text);
-    border-radius: 999px; height: 38px; min-width: 38px; padding: 0 10px;
+    border-radius: 999px; height: 40px; width: 46px; padding: 0;
     display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    font-size: 13px; font-weight: 600;
+    font-size: 12.5px; font-weight: 600;
     transition: background .25s ease, box-shadow .25s ease, transform .15s ease;
   }
-  #controls button:active { transform: scale(.93); }
+  #controls button:active { transform: scale(.92); }
   #controls button.active { background: var(--seg-active); box-shadow: var(--seg-active-shadow); }
-  #controls svg { width: 17px; height: 17px; flex: none; }
+  #controls svg { width: 18px; height: 18px; flex: none; }
   #controls .divider {
-    width: 1px; height: 22px; margin: 0 4px; flex: none;
-    background: linear-gradient(rgba(0,0,0,0), rgba(120,120,128,.35), rgba(0,0,0,0));
+    height: 1px; width: 26px; margin: 4px 0; flex: none;
+    background: linear-gradient(90deg, rgba(0,0,0,0), rgba(120,120,128,.35), rgba(0,0,0,0));
   }
-  #controls .speed { padding: 0 9px; font-variant-numeric: tabular-nums; }
-  @media (max-width: 420px) {
-    #controls button { padding: 0 7px; }
-    #controls .speed { padding: 0 7px; }
-    #chars button { padding: 6px 11px; }
-  }
+  #controls .speed { font-variant-numeric: tabular-nums; }
 </style>
 <script type="importmap">
 { "imports": {
