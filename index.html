@@ -549,12 +549,6 @@ body.ls-open #hint{opacity:0}
     box-shadow:var(--gl-sm-rim),var(--gl-sm-sh),inset 0 0 0 100vmax var(--gl-hover)!important}
 }
 .panel .glass-sm:not(:disabled):active{filter:brightness(1.04)}
-#greetBtn{flex:none;min-height:32px;padding:4px 10px;gap:5px;border-radius:14px;justify-content:center}
-#greetBtn .sw.em{font-size:15px;line-height:1}
-#greetBtn b{font-size:11.5px;white-space:nowrap}
-#greetBtn:not(.on){opacity:.62}
-#greetBtn:not(.on) .sw.em{filter:grayscale(1)}
-@media (max-width:620px){ #greetBtn b{display:none} #greetBtn{padding:4px 9px;min-width:38px} }
 #motions .chip-p b{overflow:hidden;text-overflow:ellipsis}
 /* 대상 선택: 선택 항목 */
 .tgt-menu .slot[aria-selected="true"]{background:var(--gl-sm-fill)!important;box-shadow:var(--gl-sm-rim),0 2px 10px rgba(30,20,10,.10)!important;border:1px solid var(--gl-sm-bd)}
@@ -644,7 +638,7 @@ body.ls-open #hint{opacity:0}
 
 <div class="panel" id="dock">
   <div id="groundBar"><span class="gl" aria-hidden="true">지형</span><div id="surfs" role="listbox" aria-label="지형(바닥)"></div></div>
-  <div id="motionBar"><span class="gl" aria-hidden="true">동작</span><div id="motions" role="listbox" aria-label="동작"></div><button type="button" class="chip-p glass-sm" id="greetBtn" aria-pressed="true" title="인사 모션: 대상을 고르면 손을 흔들어요"><span class="sw em" aria-hidden="true">👋</span><b>인사<span class="gx"> 모션</span></b></button></div>
+  <div id="motionBar"><span class="gl" aria-hidden="true">동작</span><div id="motions" role="listbox" aria-label="동작"></div></div>
   <div class="dock-main">
   <div id="bar" aria-label="재생 컨트롤">
     <button class="ctl glass-sm" id="playBtn" aria-label="일시정지" title="재생/일시정지 (Space)" disabled></button>
@@ -1972,7 +1966,6 @@ async function selectCharacter(entry) {
     showCard(entry, 'ready', { stats: item.stats });
     fsReset(); if (typeof syncSndUI === 'function') syncSndUI();
     if (item.motion) { const M = item.motion; M.active = false; if (MOTION !== 'walk') { applySnap(motionTargetSnap(item, MOTION)); item.group.updateMatrixWorld(true); } }
-    greetState = null; playGreet(item);
     syncMotionControls();
     $('progState').textContent = playing ? '걷기 재생 중' : '일시정지';
   } catch (err) {
@@ -2455,57 +2448,8 @@ function motionFrame(item, dt) {
     if (B.mixamorigSpine1) B.mixamorigSpine1.rotateX(s * 0.008);
     if (B.mixamorigSpine2) B.mixamorigSpine2.rotateX(s * 0.006);
   }
-  greetFrame(item);
   item.group.updateMatrixWorld(true);
 }
-
-// ═══════════════ 인사 모션: 대상 선택(첫 로드 포함) 시 오른손 흔들기 + 살짝 끄덕 → 현재 동작으로 복귀 ═══════════════
-// 믹서/정지 포즈가 만든 그 프레임 포즈 위에 덧입히는 절차형 레이어. boneMap 이름만 쓰므로 R1/R2/원본 리그 공통.
-const GREET_KEY = 'phindol3d.greet.v1', GREET_MS = 2000;
-let GREET = true;
-try { if (localStorage.getItem(GREET_KEY) === '0') GREET = false; } catch (e) { /* 무시 */ }
-try { const q = new URLSearchParams(location.search).get('greet'); if (q === '0' || q === '1') GREET = q === '1'; } catch (e) { /* 무시 */ }
-let greetState = null;
-function greetRig(item) {
-  if (item.greetRig !== undefined) return item.greetRig;
-  const B = item.motion && item.motion.B; let rig = null;
-  if (B && B.mixamorigRightArm && B.mixamorigRightForeArm && B.mixamorigRightHand && B.mixamorigHips)
-    rig = { arm: B.mixamorigRightArm, fore: B.mixamorigRightForeArm, hand: B.mixamorigRightHand, hips: B.mixamorigHips, head: B.mixamorigHead || B.mixamorigNeck || null };
-  item.greetRig = rig; return rig;
-}
-function playGreet(item, force) {
-  if ((!GREET && !force) || REDUCED || !item || !greetRig(item)) return false;
-  greetState = { item, t0: motionClock }; return true;
-}
-const GZ = new THREE.Vector3(0, 0, 1), GX = new THREE.Vector3(1, 0, 0);
-function greetFrame(item) {
-  const G = greetState; if (!G || G.item !== item) return;
-  const R = greetRig(item), ms = G.freeze != null ? G.freeze : motionClock - G.t0; // freeze: 테스트용 고정 시점
-  if (!R || ms >= GREET_MS) { greetState = null; return; }
-  const tune = Object.assign({ out: 0.54, up: 0.56, fwd: 0.22, amp: 0.34 }, item.entry.greet || {});
-  const w = Math.min(easeIO(Math.min(1, ms / 420)), easeIO(Math.min(1, (GREET_MS - ms) / 480)));
-  item.group.updateMatrixWorld(true);
-  const bones = [R.arm, R.fore, R.hand], q0 = bones.map(b => b.quaternion.clone());
-  const S = wp(R.arm), L = S.distanceTo(wp(R.fore)) + wp(R.fore).distanceTo(wp(R.hand));
-  const sx = Math.sign(S.x - wp(R.hips).x) || -1;
-  // 손: 어깨 바깥·위·살짝 앞 (머리/헬멧과 거리 확보), 팔꿈치: 바깥·아래
-  const handT = S.clone().add(new THREE.Vector3(sx * L * tune.out, L * tune.up, L * tune.fwd));
-  solveLeg(R.arm, R.fore, R.hand, handT, new THREE.Vector3(sx, -0.8, 0.15).normalize());
-  // 흔들기: 팔꿈치 기준 전완을 정면 축으로 2.5회 좌우
-  const p = THREE.MathUtils.clamp((ms - 330) / 1330, 0, 1);
-  const wave = (Math.sin(p * Math.PI * 2 * 2.5) - 0.4) * tune.amp * Math.sin(Math.PI * p); // 음수 = 바깥쪽: 머리 쪽으로는 덜 오게
-  rotateWorld(R.fore, GZ, wave * sx);
-  rotateWorld(R.hand, GZ, wave * sx * 0.35);
-  bones.forEach((b, i) => { const q1 = b.quaternion.clone(); b.quaternion.copy(q0[i]).slerp(q1, w); });
-  // 고개: 짧은 끄덕 + 손 쪽으로 살짝 갸웃
-  if (R.head) {
-    const n = THREE.MathUtils.clamp((ms - 120) / 760, 0, 1);
-    item.group.updateMatrixWorld(true);
-    rotateWorld(R.head, GX, 0.13 * Math.sin(Math.PI * n) * w);
-    rotateWorld(R.head, GZ, -sx * 0.07 * w);
-  }
-}
-
 
 // ═══════════════ 발소리 UI (스피커 버튼 · 패널) ═══════════════
 const sndBtn = $('sndBtn'), sndSheet = $('soundSheet'), surfsEl = $('surfs');
@@ -2584,14 +2528,6 @@ Object.keys(MOTIONS).forEach(id => {
   b.addEventListener('click', () => { setMotion(MOTION === id && id !== 'idle' ? 'idle' : id); });
   motionsEl.appendChild(b);
 });
-const greetBtn = $('greetBtn');
-function syncGreetUI() { greetBtn.classList.toggle('on', GREET); greetBtn.setAttribute('aria-pressed', String(GREET)); greetBtn.setAttribute('aria-label', '인사 모션 ' + (GREET ? '켜짐' : '꺼짐')); }
-greetBtn.addEventListener('click', () => {
-  GREET = !GREET; try { localStorage.setItem(GREET_KEY, GREET ? '1' : '0'); } catch (e) { /* 무시 */ }
-  syncGreetUI(); toast('인사 모션 ' + (GREET ? '켜짐' : '꺼짐'));
-  if (GREET && current) playGreet(current);
-});
-syncGreetUI();
 function syncMotionUI() { motionsEl.querySelectorAll('.chip-p').forEach(b => { const on = b.dataset.id === MOTION; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }); }
 syncMotionUI();
 
@@ -2649,7 +2585,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // 디버그/테스트용
-window.__p3d = { tg: { setTarget, get open() { return tgtOpen; } }, mo: { setMotion, get id() { return MOTION; }, MOTIONS, playGreet, greetRig, get greet() { return greetState; }, get greetOn() { return GREET; }, snapPose, boneMap }, gr: { camera, controls, PBR_MATS, loadPBR, DECO, GRASS_UNI, setGround, get id() { return GROUND; }, get env() { return ENV_CUR; }, get etw() { return etw; }, get ltw() { return tw; }, groundDisc, fade, floor, podium, bounceL, hemi, key, renderer, scene, get live() { return live; }, get st() { return st; }, get curId() { return curId; }, selectPreset, manual, PRESETS, get ls() { return (() => { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } })(); } }, fs: { FS, SHOES, SURF, SND, advance: footAdvance, reset: fsReset, render: renderWavB64, detect: (it) => it.contacts, get ac() { return ac; }, unlock: unlockAudio, synthStep, makeBus, mulberry32 }, viewInfo: () => ({ viewZ, viewS, tZ, tS, top: sheet.offsetTop }), PRESETS, selectPreset, setSheet, get light() { return live; }, ROSTER, get current() { return current; }, selectCharacter };
+window.__p3d = { tg: { setTarget, get open() { return tgtOpen; } }, mo: { setMotion, get id() { return MOTION; }, MOTIONS, snapPose, boneMap }, gr: { camera, controls, PBR_MATS, loadPBR, DECO, GRASS_UNI, setGround, get id() { return GROUND; }, get env() { return ENV_CUR; }, get etw() { return etw; }, get ltw() { return tw; }, groundDisc, fade, floor, podium, bounceL, hemi, key, renderer, scene, get live() { return live; }, get st() { return st; }, get curId() { return curId; }, selectPreset, manual, PRESETS, get ls() { return (() => { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } })(); } }, fs: { FS, SHOES, SURF, SND, advance: footAdvance, reset: fsReset, render: renderWavB64, detect: (it) => it.contacts, get ac() { return ac; }, unlock: unlockAudio, synthStep, makeBus, mulberry32 }, viewInfo: () => ({ viewZ, viewS, tZ, tS, top: sheet.offsetTop }), PRESETS, selectPreset, setSheet, get light() { return live; }, ROSTER, get current() { return current; }, selectCharacter };
 </script>
 </body>
 </html>
