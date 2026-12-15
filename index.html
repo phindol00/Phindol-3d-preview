@@ -406,6 +406,36 @@ body.ls-open #hint{opacity:0}
   #bar .sep{margin:0}
 }
 .ls-title .emo{font-style:normal;font-size:13px;line-height:1;align-self:center;margin-right:-4px}
+
+/* 지형 선택 줄: 하단 메뉴 맨 위 */
+#dock{flex-direction:column}
+#groundBar{display:flex;align-items:center;gap:6px;width:100%;min-width:0}
+#groundBar #surfs .chip-p[data-id="studio"]{grid-column:auto}
+#groundBar .gl{flex:none;font-size:11px;font-weight:800;color:var(--dim);padding:0 2px 0 4px;letter-spacing:.02em}
+#groundBar #surfs{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;min-width:0}
+#groundBar #surfs .chip-p{min-width:0;min-height:34px;padding:4px 6px;gap:5px;border-radius:14px;justify-content:center}
+#groundBar #surfs .chip-p .sw.em{width:auto;height:auto;font-size:15px;line-height:1}
+#groundBar #surfs .chip-p b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#groundBar #surfs .chip-p i{display:none}
+.dock-main{display:flex;flex-direction:column;gap:6px;width:100%;min-width:0}
+@media (min-width:900px){
+  .dock-main{flex-direction:row;align-items:center;gap:8px}
+  #groundBar #surfs .chip-p{min-height:36px}
+}
+@media (max-width:420px){
+  #groundBar .gl{display:none}
+  #groundBar #surfs .chip-p{padding:4px 2px;gap:3px}
+  #groundBar #surfs .chip-p b{font-size:11px}
+  #groundBar #surfs .chip-p .sw.em{font-size:14px}
+}
+
+#motionBar{display:flex;align-items:center;gap:6px;width:100%;min-width:0}
+#motionBar .gl{flex:none;font-size:11px;font-weight:800;color:var(--dim);padding:0 2px 0 4px;letter-spacing:.02em}
+#motions{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-width:0}
+#motions .chip-p{min-width:0;min-height:32px;padding:4px 6px;gap:5px;border-radius:14px;justify-content:center}
+#motions .chip-p .sw.em{font-size:15px;line-height:1}
+#motions .chip-p b{font-size:11.5px;white-space:nowrap}
+@media (max-width:420px){ #motionBar .gl{display:none} #motions .chip-p{padding:4px 2px;gap:3px} #motions .chip-p b{font-size:11px} }
 </style>
 <script type="importmap">
 { "imports": {
@@ -470,6 +500,9 @@ body.ls-open #hint{opacity:0}
 <div class="glass-sm" id="toast" role="status" aria-live="polite"></div>
 
 <div class="panel" id="dock">
+  <div id="groundBar"><span class="gl" aria-hidden="true">지형</span><div id="surfs" role="listbox" aria-label="지형(바닥)"></div></div>
+  <div id="motionBar"><span class="gl" aria-hidden="true">동작</span><div id="motions" role="listbox" aria-label="동작"></div></div>
+  <div class="dock-main">
   <div id="roster" role="tablist" aria-label="PHINDOL CREW 선택"></div>
   <div id="bar" aria-label="재생 컨트롤">
     <button class="ctl glass-sm" id="playBtn" aria-label="일시정지" title="재생/일시정지 (Space)" disabled></button>
@@ -492,6 +525,7 @@ body.ls-open #hint{opacity:0}
     <button class="ctl glass-sm" id="fsBtn" aria-label="전체 화면" title="전체 화면" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
     </button>
+  </div>
   </div>
 </div>
 
@@ -563,8 +597,6 @@ body.ls-open #hint{opacity:0}
   <div class="ls-body sn-body">
     <div class="sn-row"><span id="snOnLbl">발소리 켜기</span><button class="tg" id="tSnd" role="switch" aria-checked="false" aria-labelledby="snOnLbl"></button></div>
     <div class="rw"><label for="sVol">볼륨</label><input type="range" id="sVol" min="0" max="100" step="1"><span class="v" id="vVol">50%</span></div>
-    <div class="sn-sec">공간(바닥) · 조명도 함께 바뀌어요</div>
-    <div id="surfs" role="listbox" aria-label="공간(바닥)"></div>
     <div id="snShoe" class="glass-sm"><span class="em" id="snEm">👟</span><span class="tx"><b id="snName">크록스</b><i id="snDesc"></i></span></div>
     <p id="snInfo"></p>
   </div>
@@ -782,14 +814,6 @@ const PRESETS = [
     desc: '뒤 양쪽에서 강한 림, 정면은 낮고 약하게. 윤곽이 빛나는 실루엣 룩.',
     S: { kAz: 12, kEl: 10, kInt: 0.7, kK: 4600, kSoft: 0.8, fRatio: 2, fEl: 8, fK: 5000, r1Az: 148, r1El: 26, r1Int: 4.2, r1C: cH(0xdfe8ff), r2Az: 212, r2El: 26, r2Int: 4.2, r2C: cH(0xfff0dc),
       ambInt: 0.1, ambSky: cH(0xaab4d0), ambGnd: cH(0x15161c), env: 0.22, bgC: cH(0x3b4468), bgE: cH(0x0a0b11), flr: cH(0x4a5070), fade: cH(0x0e0f16), pod: cH(0x1c1e28), shOp: 0.55, exp: 1.12 } },
-  { id: 'highkey', name: '하이키', tone: 'light',
-    desc: '흰 배경에 밝고 부드러운 광원. 대비가 낮고 산뜻한 룩.',
-    S: { kAz: 30, kEl: 40, kInt: 2.0, kK: 5800, kSoft: 0.95, fRatio: 1.3, fEl: 20, fK: 6000, r1Az: 205, r1El: 34, r1Int: 0.8, r1C: cH(0xffffff), ambInt: 1.7, ambSky: cH(0xffffff), ambGnd: cH(0xffffff), env: 1.3,
-      bgC: cH(0xffffff), bgE: cH(0xf6f6f6), flr: cH(0xffffff), fade: cH(0xfbfbfb), pod: cH(0xffffff), shOp: 0.1, exp: 1.2 } },
-  { id: 'lowkey', name: '로우키', tone: 'dark',
-    desc: '검은 배경, 단일 하드 키 하나. 어둠 속에서 빛이 깎아낸 룩.',
-    S: { kAz: 72, kEl: 26, kInt: 3.8, kK: 4800, kSoft: 0.05, fRatio: 16, fEl: 8, fK: 4800, r1Int: 0, ambInt: 0.03, ambSky: cH(0x202020), ambGnd: cH(0x000000), env: 0.05,
-      bgC: cH(0x0c0b0b), bgE: cH(0x020202), flr: cH(0x1c1a1a), fade: cH(0x060606), pod: cH(0x121010), shOp: 0.8, exp: 1.1 } },
   { id: 'golden', name: '골든아워', tone: 'light',
     desc: '낮게 깔린 따뜻한 태양(2800K). 긴 그림자와 황금빛 역광.',
     S: { kAz: 105, kEl: 11, kInt: 3.4, kK: 2800, kSoft: 0.4, fRatio: 5, fEl: 30, fK: 7500, r1Az: 232, r1El: 24, r1Int: 1.0, r1C: cH(0xffb067), ambInt: 0.7, ambSky: cH(0xffe0b8), ambGnd: cH(0xd49a5c), env: 0.6,
@@ -1045,7 +1069,8 @@ async function loadCharacter(entry, onProgress = () => {}) {
     action.play();
   }
   const contacts = clip ? detectContacts(group, clip) : { list: [], dur: 0, sig: null };
-  const item = { group, mixer, action, entry, contacts, stats: { tris: Math.round(tris), clip: clip?.name || '없음', dur: clip?.duration || 0 } };
+  const motion = prepMotion({ group });
+  const item = { group, mixer, action, entry, contacts, motion, stats: { tris: Math.round(tris), clip: clip?.name || '없음', dur: clip?.duration || 0 } };
   cache.set(entry.id, item);
   return item;
 }
@@ -1771,6 +1796,8 @@ async function selectCharacter(entry) {
     setControlsEnabled(true);
     showCard(entry, 'ready', { stats: item.stats });
     fsReset(); if (typeof syncSndUI === 'function') syncSndUI();
+    if (item.motion) { const M = item.motion; M.active = false; if (MOTION !== 'walk') { applySnap(motionTargetSnap(item, MOTION)); item.group.updateMatrixWorld(true); } }
+    syncMotionControls();
     $('progState').textContent = playing ? '걷기 재생 중' : '일시정지';
   } catch (err) {
     if (token !== loadToken) return;
@@ -2082,6 +2109,142 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(pref
 })();
 
 
+
+// ═══════════════ 동작(모션): 대기 · 걷기 · 쪼그려앉기 ═══════════════
+// 메시·리깅은 그대로 두고 뼈(본)만 움직입니다. 대기 = 바인드 포즈(똑바로 서기) + 아주 약한 호흡, 걷기 = 기존 걷기 클립, 쪼그려앉기 = 절차적 포즈(다리 2본 IK로 발 고정).
+const MOTIONS = { idle: { name: '대기', emoji: '🧍' }, walk: { name: '걷기', emoji: '🚶' }, squat: { name: '쪼그려앉기', emoji: '🧎' } };
+const MOTION_KEY = 'phindol3d.motion.v1';
+let MOTION = 'idle', MOTION_URL = false;
+try { const m = localStorage.getItem(MOTION_KEY); if (MOTIONS[m]) MOTION = m; } catch (e) { /* 무시 */ }
+try { const q = new URLSearchParams(location.search).get('motion'); if (q && MOTIONS[q]) { MOTION = q; MOTION_URL = true; } } catch (e) { /* 무시 */ }
+let SAVED_MOTION = MOTION_URL ? (() => { try { const m = localStorage.getItem(MOTION_KEY); return MOTIONS[m] ? m : 'idle'; } catch (e) { return 'idle'; } })() : MOTION;
+const M3 = { V: () => new THREE.Vector3(), Q: () => new THREE.Quaternion() };
+function wp(o) { const e = o.matrixWorld.elements; return new THREE.Vector3(e[12], e[13], e[14]); }
+function wq(o) { const q = new THREE.Quaternion(); o.getWorldQuaternion(q); return q; }
+function setWorldQ(b, q) { const pq = new THREE.Quaternion(); b.parent.getWorldQuaternion(pq); b.quaternion.copy(pq.invert().multiply(q)); b.updateMatrixWorld(true); }
+function rotateWorld(b, axis, ang) { const q = new THREE.Quaternion().setFromAxisAngle(axis, ang); setWorldQ(b, q.multiply(wq(b))); }
+function aimBone(b, child, target) { // b를 돌려 child가 target 방향을 향하게
+  const pb = wp(b), cur = wp(child).sub(pb).normalize(), want = target.clone().sub(pb).normalize();
+  const dq = new THREE.Quaternion().setFromUnitVectors(cur, want); setWorldQ(b, dq.multiply(wq(b)));
+}
+function allBones(g) { const a = []; g.traverse(o => { if (o.isBone) a.push(o); }); return a; }
+function snapPose(g) { return allBones(g).map(b => ({ b, p: b.position.clone(), q: b.quaternion.clone() })); }
+function applySnap(s) { s.forEach(x => { x.b.position.copy(x.p); x.b.quaternion.copy(x.q); }); }
+function findSkeleton(g) { let sk = null; g.traverse(o => { if (o.isSkinnedMesh && !sk) sk = o.skeleton; }); return sk; }
+function boneMap(g) { const B = {}; g.traverse(o => { if (o.isBone) B[o.name] = o; }); return B; }
+function prepMotion(item) { // 캐릭터 로드 시: 기준(바인드) 포즈와 걷기 포즈 기록용 준비
+  const g = item.group, sk = findSkeleton(g); if (!sk) return null;
+  const saved = snapPose(g); sk.pose(); g.updateMatrixWorld(true);
+  const bind = snapPose(g); applySnap(saved); g.updateMatrixWorld(true);
+  const B = boneMap(g);
+  return { sk, bind, B, from: null, t0: 0, ms: 700, active: false, walkSnap: null, squatSnap: null, idleSnap: null };
+}
+const easeIO = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function buildIdle(item) {
+  const M = item.motion; applySnap(M.bind); item.group.updateMatrixWorld(true); return snapPose(item.group);
+}
+function solveLeg(hip, knee, foot, target, poleDir) {
+  const H = wp(hip), K = wp(knee), F = wp(foot);
+  const l1 = H.distanceTo(K), l2 = K.distanceTo(F);
+  let d = H.distanceTo(target); d = Math.min(Math.max(d, Math.abs(l1 - l2) + 1e-4), (l1 + l2) * 0.999);
+  const dir = target.clone().sub(H).normalize();
+  const a = Math.acos(THREE.MathUtils.clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1));
+  const pole = poleDir.clone().sub(dir.clone().multiplyScalar(poleDir.dot(dir))).normalize();
+  const kneePos = H.clone().addScaledVector(dir, Math.cos(a) * l1).addScaledVector(pole, Math.sin(a) * l1);
+  aimBone(hip, knee, kneePos);
+  aimBone(knee, foot, target);
+}
+function buildSquat(item) {
+  const M = item.motion, B = M.B, g = item.group;
+  applySnap(M.bind); g.updateMatrixWorld(true);
+  const hips = B.mixamorigHips;
+  const legs = ['Left', 'Right'].map(sd => ({ sd, hip: B['mixamorig' + sd + 'UpLeg'], knee: B['mixamorig' + sd + 'Leg'], foot: B['mixamorig' + sd + 'Foot'], toe: B['mixamorig' + sd + 'ToeBase'] }));
+  const feet = legs.map(L => ({ p: wp(L.foot), q: wq(L.foot) }));
+  const hips0 = wp(hips);
+  const legLen = legs.reduce((s, L) => s + wp(L.hip).distanceTo(wp(L.knee)) + wp(L.knee).distanceTo(wp(L.foot)), 0) / 2;
+  const fwd = new THREE.Vector3(0, 0, 1); // 캐릭터 정면 = +Z
+  // 1) 골반 내리기 + 살짝 뒤로 (무릎이 앞으로 나가도록)
+  const drop = legLen * 0.50, back = legLen * 0.10;
+  const parentInv = new THREE.Matrix4().copy(hips.parent.matrixWorld).invert();
+  const targetHips = hips0.clone().add(new THREE.Vector3(0, -drop, -back));
+  const local = targetHips.clone().applyMatrix4(parentInv);
+  hips.position.copy(local); g.updateMatrixWorld(true);
+  // 2) 다리 IK: 발은 원래 자리, 무릎은 앞쪽(약간 바깥)
+  legs.forEach((L, i) => {
+    const side = L.sd === 'Left' ? 1 : -1;
+    solveLeg(L.hip, L.knee, L.foot, feet[i].p, new THREE.Vector3(side * 0.35, 0.05, 1).normalize());
+    setWorldQ(L.foot, feet[i].q); // 발바닥 방향 유지
+  });
+  // 3) 상체 앞으로 살짝 숙이기
+  const X = new THREE.Vector3(1, 0, 0);
+  if (B.mixamorigSpine) rotateWorld(B.mixamorigSpine, X, 0.20);
+  if (B.mixamorigSpine1) rotateWorld(B.mixamorigSpine1, X, 0.14);
+  if (B.mixamorigSpine2) rotateWorld(B.mixamorigSpine2, X, 0.06);
+  if (B.mixamorigNeck) rotateWorld(B.mixamorigNeck, X, -0.16); // 고개는 앞을 보게
+  // 4) 팔: 손은 무릎 위/앞으로 (팔 IK)
+  legs.forEach(L => {
+    const arm = B['mixamorig' + L.sd + 'Arm'], fore = B['mixamorig' + L.sd + 'ForeArm'], hand = B['mixamorig' + L.sd + 'Hand'];
+    if (!arm || !fore || !hand) return;
+    const kp = wp(L.knee), side = L.sd === 'Left' ? 1 : -1;
+    const tgt = kp.clone().add(new THREE.Vector3(side * 0.01, legLen * 0.10, legLen * 0.16));
+    solveLeg(arm, fore, hand, tgt, new THREE.Vector3(side * 1, -0.3, -0.2).normalize()); // 팔꿈치는 바깥·뒤로
+  });
+  g.updateMatrixWorld(true);
+  return snapPose(g);
+}
+function motionTargetSnap(item, m) {
+  const M = item.motion;
+  if (m === 'walk') return M.walkSnap;
+  if (m === 'squat') { if (!M.squatSnap) M.squatSnap = buildSquat(item); return M.squatSnap; }
+  if (!M.idleSnap) M.idleSnap = buildIdle(item); return M.idleSnap;
+}
+let motionClock = 0;
+function setMotion(m, opt) {
+  opt = opt || {}; if (!MOTIONS[m]) return;
+  const prev = MOTION; MOTION = m;
+  if (!opt.nosave) { SAVED_MOTION = m; try { localStorage.setItem(MOTION_KEY, m); } catch (e) { /* 무시 */ } }
+  const item = current;
+  if (item && item.motion) {
+    const M = item.motion;
+    if (prev === 'walk' || m === 'walk') { /* 걷기 포즈는 현재 프레임 */ }
+    M.from = snapPose(item.group);
+    if (m === 'walk') { M.walkSnap = null; } // 걷기 목표 = 클립이 만드는 현재 포즈 (매 프레임 갱신)
+    M.target = m; M.t0 = motionClock; M.ms = REDUCED ? 1 : 700; M.active = true;
+    if (m !== 'walk' && item.action) { /* 정지 포즈로 전환 시작: 클립은 계속 돌지만 표시는 블렌딩 */ }
+  }
+  syncMotionUI(); syncMotionControls();
+}
+function syncMotionControls() {
+  const walk = MOTION === 'walk';
+  const st = $('progState'); if (st) st.textContent = walk ? (playing ? '걷기 재생 중' : '일시정지') : (MOTION === 'squat' ? '쪼그려앉기' : '대기 중');
+  document.body.classList.toggle('motion-walk', walk);
+}
+function motionFrame(item, dt) {
+  if (!item || !item.motion) { if (item) item.mixer.update(dt); return; }
+  const M = item.motion; motionClock += dt * 1000;
+  // 걷기 클립은 항상 진행(걷기 모드에서만 보이게). 다른 모드에선 시간만 흐르고 포즈는 덮어씀
+  const before = item.action ? item.action.time : 0;
+  item.mixer.update(MOTION === 'walk' && !M.active ? dt : (MOTION === 'walk' ? dt : 0));
+  if (MOTION !== 'walk') { /* 클립 정지 상태로 유지 */ }
+  const clipPose = snapPose(item.group); // mixer가 만든 포즈
+  if (M.active) {
+    const t = Math.min(1, (motionClock - M.t0) / M.ms), e = easeIO(t);
+    let target;
+    if (M.target === 'walk') target = clipPose; else target = motionTargetSnap(item, M.target);
+    M.from.forEach((f, i) => { const tg = target[i]; f.b.position.copy(f.p).lerp(tg.p, e); f.b.quaternion.copy(f.q).slerp(tg.q, e); });
+    if (t >= 1) { M.active = false; if (M.target !== 'walk') applySnap(target); }
+  } else if (MOTION !== 'walk') {
+    applySnap(motionTargetSnap(item, MOTION));
+  }
+  if (MOTION !== 'walk' && !M.active && !REDUCED) { // 아주 약한 호흡
+    const B = M.B, s = Math.sin(motionClock / 1000 * 1.6);
+    if (B.mixamorigSpine1) B.mixamorigSpine1.rotateX(s * 0.008);
+    if (B.mixamorigSpine2) B.mixamorigSpine2.rotateX(s * 0.006);
+  }
+  item.group.updateMatrixWorld(true);
+}
+
+
 // ═══════════════ 발소리 UI (스피커 버튼 · 패널) ═══════════════
 const sndBtn = $('sndBtn'), sndSheet = $('soundSheet'), surfsEl = $('surfs');
 let sndOpen = false;
@@ -2148,13 +2311,27 @@ syncSndUI();
 (function () { let g = null; try { g = new URLSearchParams(location.search).get('ground'); } catch (e) { /* 무시 */ }
   if (g && SURF[g]) setGround(g, { instant: true, nosave: true }); else setGround(SND.surf, { instant: true, nosave: true }); })();
 
+
+// 동작 메뉴
+const motionsEl = $('motions');
+Object.keys(MOTIONS).forEach(id => {
+  const Mm = MOTIONS[id], b = document.createElement('button');
+  b.className = 'chip-p glass-sm'; b.dataset.id = id; b.setAttribute('role', 'option');
+  b.innerHTML = '<span class="sw em"></span><span class="tx"><b></b></span>';
+  b.querySelector('.sw').textContent = Mm.emoji; b.querySelector('b').textContent = Mm.name;
+  b.addEventListener('click', () => { setMotion(MOTION === id && id !== 'idle' ? 'idle' : id); });
+  motionsEl.appendChild(b);
+});
+function syncMotionUI() { motionsEl.querySelectorAll('.chip-p').forEach(b => { const on = b.dataset.id === MOTION; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }); }
+syncMotionUI();
+
 // ── 시작
 selectCharacter(ROSTER.find(e => e.file) || ROSTER[0]);
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = clock.getDelta();
-  if (current) current.mixer.update(dt);
+  if (current) motionFrame(current, dt);
   if (current?.action) {
     const dur = current.action.getClip().duration || 1;
     const t = current.action.time % dur;
@@ -2164,14 +2341,14 @@ renderer.setAnimationLoop(() => {
   lightTick();
   groundTick(performance.now() / 1000);
   viewTick();
-  if (current) footTick(current, dt);
+  if (current && MOTION === 'walk') footTick(current, dt);
   controls.update();
   if (sheetOpen) updateDiagCam();
   renderer.render(scene, camera);
 });
 
 // 디버그/테스트용
-window.__p3d = { gr: { camera, controls, PBR_MATS, loadPBR, DECO, GRASS_UNI, setGround, get id() { return GROUND; }, get env() { return ENV_CUR; }, get etw() { return etw; }, get ltw() { return tw; }, groundDisc, fade, floor, podium, bounceL, hemi, key, renderer, scene, get live() { return live; }, get st() { return st; }, get curId() { return curId; }, selectPreset, manual, PRESETS, get ls() { return (() => { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } })(); } }, fs: { FS, SHOES, SURF, SND, advance: footAdvance, reset: fsReset, render: renderWavB64, detect: (it) => it.contacts, get ac() { return ac; }, unlock: unlockAudio, synthStep, makeBus, mulberry32 }, viewInfo: () => ({ viewZ, viewS, tZ, tS, top: sheet.offsetTop }), PRESETS, selectPreset, setSheet, get light() { return live; }, ROSTER, get current() { return current; }, selectCharacter };
+window.__p3d = { mo: { setMotion, get id() { return MOTION; }, MOTIONS, snapPose, boneMap }, gr: { camera, controls, PBR_MATS, loadPBR, DECO, GRASS_UNI, setGround, get id() { return GROUND; }, get env() { return ENV_CUR; }, get etw() { return etw; }, get ltw() { return tw; }, groundDisc, fade, floor, podium, bounceL, hemi, key, renderer, scene, get live() { return live; }, get st() { return st; }, get curId() { return curId; }, selectPreset, manual, PRESETS, get ls() { return (() => { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } })(); } }, fs: { FS, SHOES, SURF, SND, advance: footAdvance, reset: fsReset, render: renderWavB64, detect: (it) => it.contacts, get ac() { return ac; }, unlock: unlockAudio, synthStep, makeBus, mulberry32 }, viewInfo: () => ({ viewZ, viewS, tZ, tS, top: sheet.offsetTop }), PRESETS, selectPreset, setSheet, get light() { return live; }, ROSTER, get current() { return current; }, selectCharacter };
 </script>
 </body>
 </html>
