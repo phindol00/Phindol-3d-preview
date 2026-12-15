@@ -16,6 +16,7 @@ UI는 PHINDOL OFFICE와 같은 Liquid Glass 스타일(큰 패널만 블러, 작�
 | PHIN R1 | 대표 | 수정본 · `models/dot-revision/PHIN.glb` |
 | SAVOR R1 | 냠부장 | 수정본 · `models/dot-revision/SAVOR.glb` |
 | MIMIC R2 | 밈봇 | 수정본 · `models/dot-revision/MIMIC-R2.glb` |
+| NEX R1 | 테크봇 | 첫 웹 버전 · `models/dot-revision/NEX-R1.glb` |
 
 원본 두 캐릭터와 R1·R2 수정본은 대상 선택에서 각각 고를 수 있으며, 파일과 캐시가 분리됩니다.
 R1·R2 모델에는 `Walking` 클립이 포함됩니다. 대기와 쪼그려앉기는 기존 뷰어가 뼈로 만드는 동작입니다.
