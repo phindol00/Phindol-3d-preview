@@ -311,11 +311,14 @@ body.no-model #hint{opacity:0}
 .chip-p .sw svg{width:30px;height:30px;display:block}
 .chip-p .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
 .chip-p b{font-size:12.5px;font-weight:800;line-height:1.1;white-space:nowrap}
+/* 모바일 칩: 작은 설명(각도·색온도)이 카드 밖으로 튀어나오지 않게 칩 폭을 내용에 맞춤 */
+@media (max-width:899px){#chips{grid-auto-columns:max-content}.chip-p{min-width:124px}.chip-p .tx{min-width:max-content}}
 .chip-p i{font-style:normal;font-size:10px;font-weight:600;color:var(--dim);line-height:1.1;white-space:nowrap}
 .chip-p.on{background:radial-gradient(120% 80% at var(--lgx) var(--lgy),rgba(255,255,255,.55),rgba(255,255,255,0) 55%),linear-gradient(180deg,#f3d48f,#d9b064 55%,#bf8f42)!important;border-color:#f6dea6!important;color:#3a2606;box-shadow:inset 0 1px 0 rgba(255,250,232,.95),inset 0 -2px 6px rgba(150,100,30,.28),0 6px 16px rgba(196,145,60,.35)!important}
 .chip-p.on i{color:rgba(58,38,6,.72)}
 .chip-p.on .sw .rg{stroke:rgba(58,38,6,.45)}
 #lsDesc{font-size:12px;line-height:1.5;color:var(--dim);margin:2px 2px 4px}
+#lsDesc{word-break:keep-all;overflow-wrap:anywhere;min-width:0}
 #lsDesc em{font-style:normal;display:block;margin-top:3px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .diag-row{display:flex;gap:10px;align-items:center;padding:4px 0 2px}
 #diag{width:132px;height:132px;flex:none;touch-action:none;cursor:grab;border-radius:50%;outline-offset:3px}
