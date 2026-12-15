@@ -61,14 +61,30 @@
   }
   #chars button {
     font: inherit; cursor: pointer; border: 0; background: transparent; color: var(--text);
-    border-radius: 24px; padding: 9px 4px; line-height: 1.15; width: 54px;
+    border-radius: 24px; padding: 9px 4px; line-height: 1.15; width: 64px;
     display: flex; flex-direction: column; align-items: center; gap: 1px;
     transition: background .25s ease, box-shadow .25s ease, transform .15s ease;
   }
   #chars button:active { transform: scale(.94); }
-  #chars .name { font-size: 12.5px; font-weight: 700; letter-spacing: .01em; }
+  #chars .name { font-size: 12.5px; font-weight: 700; letter-spacing: .01em; display: inline-flex; align-items: center; gap: 5px; }
+  #chars .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: inset 0 1px 1px rgba(255,255,255,.6), 0 1px 3px rgba(0,0,0,.18); }
   #chars .role { font-size: 10px; font-weight: 500; color: var(--text-dim); }
   #chars button.active { background: var(--seg-active); box-shadow: var(--seg-active-shadow); }
+  #chars button:disabled { opacity: .42; cursor: default; }
+  #chars button:disabled:active { transform: none; }
+
+  /* 좌상단 정보 칩: 캐릭터명·역할·걷기 진행바·시간·속도 */
+  #info {
+    position: fixed; z-index: 10;
+    left: calc(env(safe-area-inset-left, 0px) + 10px);
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    padding: 9px 13px 10px; border-radius: 18px; min-width: 148px;
+  }
+  #info .title { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  #info .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: inset 0 1px 1px rgba(255,255,255,.6), 0 1px 3px rgba(0,0,0,.18); }
+  #info .sub { font-size: 11px; color: var(--text-dim); margin-top: 1px; font-variant-numeric: tabular-nums; }
+  #info .bar { height: 4px; border-radius: 999px; background: rgba(120,120,128,.28); margin-top: 7px; overflow: hidden; }
+  #info .fill { height: 100%; width: 0%; border-radius: 999px; background: var(--text); opacity: .75; }
 
   /* 상태: 로딩/오류 때만 작은 유리 알약으로 */
   #status {
@@ -117,6 +133,12 @@
 <body>
 <div id="app"></div>
 <div id="vignette"></div>
+<div class="glass" id="info">
+  <div class="title"><span class="dot" id="infoDot"></span><span id="infoName">PHIN</span></div>
+  <div class="sub" id="infoSub">대표 · 걷기 재생 중</div>
+  <div class="bar"><div class="fill" id="infoFill"></div></div>
+  <div class="sub" id="infoTime">0.00s / 0.00s · 1×</div>
+</div>
 <nav class="glass" id="chars" aria-label="캐릭터 선택"></nav>
 <div class="glass" id="status" role="status"></div>
 <div class="glass" id="controls" aria-label="재생 컨트롤">
@@ -142,11 +164,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // 캐릭터 로스터 — 새 캐릭터는 여기에 한 줄 추가하고 models/ 에 GLB를 넣으면 됩니다.
 const ROSTER = [
-  { id: 'PHIN',  label: 'PHIN (대표)',   file: 'models/PHIN.glb' },
-  { id: 'SAVOR', label: 'SAVOR (냠부장)', file: 'models/SAVOR.glb' },
-  // { id: 'MIMIC', label: 'MIMIC (밈봇)',  file: 'models/MIMIC.glb' },
-  // { id: 'PULSE', label: 'PULSE (엑서봇)', file: 'models/PULSE.glb' },
-  // { id: 'NEX',   label: 'NEX (테크봇)',  file: 'models/NEX.glb' },
+  { id: 'PHIN',  label: 'PHIN (대표)',    role: '대표',   color: '#c9962e', file: 'models/PHIN.glb' },
+  { id: 'SAVOR', label: 'SAVOR (냠부장)', role: '냠부장', color: '#5b7a4a', file: 'models/SAVOR.glb' },
+  { id: 'MIMIC', label: 'MIMIC (밈봇)',   role: '밈봇',   color: '#e56aa0', file: null },
+  { id: 'PULSE', label: 'PULSE (엑서봇)', role: '엑서봇', color: '#2b2b2e', file: null },
+  { id: 'NEX',   label: 'NEX (테크봇)',   role: '테크봇', color: '#3a6fd8', file: null },
 ];
 
 const statusEl = document.getElementById('status');
@@ -315,7 +337,17 @@ async function loadCharacter(entry, silent = false) {
   return item;
 }
 
+let currentEntry = ROSTER[0];
+function updateInfo() {
+  document.getElementById('infoDot').style.background = currentEntry.color;
+  document.getElementById('infoName').textContent = currentEntry.id;
+  document.getElementById('infoSub').textContent =
+    currentEntry.role + ' · ' + (playing ? '걷기 재생 중' : '일시정지');
+}
 async function showCharacter(entry, btn) {
+  if (!entry.file) return;
+  currentEntry = entry;
+  updateInfo();
   document.querySelectorAll('#chars button').forEach(b => b.classList.toggle('active', b === btn));
   try {
     const item = await loadCharacter(entry);
@@ -333,17 +365,16 @@ async function showCharacter(entry, btn) {
 const charsBar = document.getElementById('chars');
 ROSTER.forEach((entry, i) => {
   const btn = document.createElement('button');
-  const m = entry.label.match(/^(\S+)\s*\((.+)\)$/);
-  btn.innerHTML = m
-    ? '<span class="name"></span><span class="role"></span>'
-    : '<span class="name"></span>';
-  btn.querySelector('.name').textContent = m ? m[1] : entry.label;
-  if (m) btn.querySelector('.role').textContent = m[2];
-  btn.setAttribute('aria-label', entry.label);
+  btn.innerHTML = '<span class="name"><span class="dot"></span><span class="nm"></span></span><span class="role"></span>';
+  btn.querySelector('.dot').style.background = entry.color;
+  btn.querySelector('.nm').textContent = entry.id;
+  btn.querySelector('.role').textContent = entry.file ? entry.role : '준비 중';
+  btn.setAttribute('aria-label', entry.label + (entry.file ? '' : ' (준비 중)'));
+  if (!entry.file) btn.disabled = true;
   btn.addEventListener('click', () => showCharacter(entry, btn));
   charsBar.appendChild(btn);
   if (i === 0) showCharacter(entry, btn);
-  else loadCharacter(entry, true).catch(() => {}); // 나머지 미리 받기
+  else if (entry.file) loadCharacter(entry, true).catch(() => {}); // 나머지 미리 받기
 });
 addEventListener('keydown', e => {
   const idx = parseInt(e.key, 10) - 1;
@@ -359,6 +390,7 @@ playBtn.addEventListener('click', () => {
   playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
   playBtn.setAttribute('aria-label', playing ? '일시정지' : '재생');
   if (current?.action) current.action.paused = !playing;
+  updateInfo();
 });
 document.querySelectorAll('[data-speed]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -389,6 +421,13 @@ const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = clock.getDelta();
   if (current) current.mixer.update(dt);
+  if (current?.action) {
+    const dur = current.action.getClip().duration || 1;
+    const t = current.action.time % dur;
+    document.getElementById('infoFill').style.width = (t / dur * 100).toFixed(1) + '%';
+    document.getElementById('infoTime').textContent =
+      t.toFixed(2) + 's / ' + dur.toFixed(2) + 's · ' + speed + '×';
+  }
   controls.update();
   renderer.render(scene, camera);
 });
