@@ -11,7 +11,7 @@ UI는 PHINDOL OFFICE와 같은 Liquid Glass 스타일(큰 패널만 블러, 작�
 
 | 캐릭터 | 역할 | 상태 |
 |---|---|---|
-| PHIN | 대표 | 제작 중 |
+| PHIN | 대표 | 준비 완료 (`models/PHIN.glb`, 웹용 경량본 · 텍스처 JPEG q95) |
 | PULSE | 엑서봇 | 제작 중 |
 | NEX | 테크봇 | 제작 중 |
 | SAVOR | 냠부장 | 제작 중 |
