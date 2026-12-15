@@ -83,3 +83,19 @@ python3 -m http.server 8000
 - 환경 조명은 사진 프리셋/수동 값 **위에 얹히는 오버레이**입니다. 프리셋 슬라이더·다이어그램 값은 그대로이고, 환경이 하는 일은 배경·수평선 색조를 환경 쪽으로 기울이기(밝기는 프리셋 그대로 유지 → 로우키/네온 같은 어두운 프리셋의 분위기가 깨지지 않음), 반구광의 바닥 쪽 색을 바닥 재질 색으로(돌=무채 회색, 흙=갈색, 데크=따뜻한 나무색, 풀=초록), 바닥에서 올라오는 약한 바운스 라이트 추가, 키 색온도 소폭 보정, 바닥 반사율에 맞춘 노출 보정입니다. 조명 패널 요약에 `환경 … 보정` 이 표시됩니다.
 - 스튜디오(기본)는 보정 0 — 기존 룩과 동일합니다(오버레이가 아무것도 바꾸지 않음). 환경은 0.5초 동안 부드럽게 전환됩니다(reduce-motion이면 즉시).
 - 저장/URL: 바닥은 localStorage(`phindol3d.snd.v1`)에 저장되고 `?ground=stone|dirt|deck|grass|studio` 로 임시 지정할 수 있습니다(저장되지 않음). 조명은 기존대로 `?light=<프리셋>`.
+
+## 바닥 디테일 (실사 PBR 텍스처 · CC0)
+
+돌길·흙길·나무데크·풀길은 **Poly Haven**의 CC0 PBR 텍스처를 씁니다(상업적 이용·재배포 자유, 출처 표기 불필요하지만 기록해 둡니다). 라이선스: CC0 1.0 — https://polyhaven.com/license
+
+| 바닥 | Poly Haven 에셋 | 제작자 | 링크 |
+|---|---|---|---|
+| 돌길 | `grey_stone_path` | Amal Kumar | https://polyhaven.com/a/grey_stone_path |
+| 흙길 | `forest_ground_04` | Rob Tuytel · Rico Cilliers | https://polyhaven.com/a/forest_ground_04 |
+| 나무데크 | `weathered_brown_planks` | Dimitrios Savva · Rico Cilliers | https://polyhaven.com/a/weathered_brown_planks |
+| 풀길 | `leafy_grass` | Charlotte Baglioni | https://polyhaven.com/a/leafy_grass |
+
+- 1K(1024²)로 줄여 WebP로 저장했습니다: `textures/<바닥>_diff.webp(albedo, sRGB) · _nor.webp(normal, OpenGL) · _arm.webp(R=AO, G=Roughness). 4종 합계 약 3.1MB이고, **선택한 바닥의 3장만 지연 로딩**합니다(처음 열 땐 0장). 로딩 전·실패 시엔 코드로 만든 절차적 텍스처가 그대로 보입니다.
+- 타일 반복 방지: 삼각 격자 셀마다 무작위 오프셋을 주는 **hex-tiling**(셀 경계는 가중 블렌딩, 데크는 널빤지 방향으로만 이동) + 저주파 색 변화. 이방성 필터링 최대, 컬러스페이스는 albedo=sRGB / normal·ARM=linear.
+- 3D 디테일(`InstancedMesh`): 돌길·흙길은 자갈/돌멩이(데스크톱 700·900개, 모바일은 40%), 풀길은 풀잎 덤불 9,000개 + 키 큰 잡초 덤불 260개(모바일 33~40%)와 바람 흔들림(reduce-motion이면 정지). 캐릭터 발밑(반경 약 1.4 이내 큰 자갈, 0.6 이내 풀)은 비워 두고 바닥 자체는 완전히 평평해서 **발이 묻히지 않습니다**. 가장자리는 크기를 줄이며 배경으로 녹아듭니다.
+- 널빤지 틈·옹이·나뭇결은 노멀·AO 맵으로 표현합니다(못 머리는 원본 텍스처에 있는 것만). 변위(displacement)는 쓰지 않았습니다(발 겹침 방지).
