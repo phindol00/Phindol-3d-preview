@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHINDOL 3D 미리보기</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; background: #f5f5f7; color: #1d1d1f; overflow: hidden; }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; }
+  .bar {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center;
+    background: rgba(255,255,255,.72); backdrop-filter: blur(18px) saturate(1.6);
+    border: 1px solid rgba(0,0,0,.08); border-radius: 999px; padding: 8px 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.12); z-index: 10; max-width: calc(100vw - 24px);
+  }
+  #chars { top: 16px; }
+  #controls { bottom: 16px; }
+  button {
+    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    border: 1px solid rgba(0,0,0,.1); background: #fff; color: #1d1d1f;
+    border-radius: 999px; padding: 8px 16px; transition: all .15s;
+  }
+  button:hover { background: #f0f0f2; }
+  button.active { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
+  button:disabled { opacity: .45; cursor: default; }
+  #status {
+    position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+    font-size: 13px; color: #6e6e73; z-index: 10; text-align: center; pointer-events: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #161617; color: #f5f5f7; }
+    .bar { background: rgba(40,40,42,.72); border-color: rgba(255,255,255,.12); }
+    button { background: #2c2c2e; color: #f5f5f7; border-color: rgba(255,255,255,.14); }
+    button:hover { background: #3a3a3c; }
+    button.active { background: #f5f5f7; color: #1d1d1f; }
+    #status { color: #a1a1a6; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div class="bar" id="chars"></div>
+<div id="status">모델 불러오는 중…</div>
+<div class="bar" id="controls">
+  <button id="playBtn">일시정지</button>
+  <button data-speed="0.5">0.5×</button>
+  <button data-speed="1" class="active">1×</button>
+  <button data-speed="1.5">1.5×</button>
+  <button id="spinBtn">자동회전</button>
+  <button id="resetBtn">시점 리셋</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// 캐릭터 로스터 — 새 캐릭터는 여기에 한 줄 추가하고 models/ 에 GLB를 넣으면 됩니다.
+const ROSTER = [
+  { id: 'PHIN',  label: 'PHIN (대표)',   file: 'models/PHIN.glb' },
+  { id: 'SAVOR', label: 'SAVOR (냠부장)', file: 'models/SAVOR.glb' },
+  // { id: 'MIMIC', label: 'MIMIC (밈봇)',  file: 'models/MIMIC.glb' },
+  // { id: 'PULSE', label: 'PULSE (엑서봇)', file: 'models/PULSE.glb' },
+  // { id: 'NEX',   label: 'NEX (테크봇)',  file: 'models/NEX.glb' },
+];
+
+const statusEl = document.getElementById('status');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+document.getElementById('app').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(matchMedia('(prefers-color-scheme: dark)').matches ? 0x161617 : 0xf5f5f7);
+
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
+const CAM_HOME = new THREE.Vector3(0, 1.1, 4.2);
+camera.position.copy(CAM_HOME);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.85, 0);
+controls.enableDamping = true;
+controls.minDistance = 1.2;
+controls.maxDistance = 10;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8e, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(2.5, 4, 3);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.7);
+fill.position.set(-3, 2, -2);
+scene.add(fill);
+
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(1.6, 48),
+  new THREE.MeshStandardMaterial({ color: 0xe8e8ec, roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+const loader = new GLTFLoader();
+const cache = new Map();
+let current = null;   // { group, mixer, action }
+let playing = true;
+let speed = 1;
+
+async function fetchModelBuffer(file, onProgress) {
+  // 1) 실제 .glb 파일 시도 (로컬/일반 호스팅)
+  try {
+    const res = await fetch(file);
+    if (res.ok) {
+      const total = +res.headers.get('content-length') || 0;
+      if (!res.body || !total) return await res.arrayBuffer();
+      const reader = res.body.getReader();
+      const chunks = []; let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value); got += value.length;
+        onProgress(got / total);
+      }
+      const buf = new Uint8Array(got); let off = 0;
+      for (const c of chunks) { buf.set(c, off); off += c.length; }
+      return buf.buffer;
+    }
+  } catch (e) { /* fall through to base64 */ }
+  // 2) base64 텍스트본 (GitHub 커넥터 푸시용)
+  const res = await fetch(file + '.b64');
+  if (!res.ok) throw new Error('모델 파일을 찾을 수 없습니다: ' + file);
+  const text = (await res.text()).replace(/\s+/g, '');
+  const bin = atob(text);
+  const buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return buf.buffer;
+}
+
+async function loadCharacter(entry) {
+  if (cache.has(entry.id)) return cache.get(entry.id);
+  statusEl.textContent = entry.label + ' 불러오는 중… 0%';
+  const buf = await fetchModelBuffer(entry.file, p => {
+    statusEl.textContent = entry.label + ' 불러오는 중… ' + Math.round(p * 100) + '%';
+  });
+  const gltf = await loader.parseAsync(buf, '');
+  const group = gltf.scene;
+  // 바닥에 발 맞추고 높이 정규화
+  const box = new THREE.Box3().setFromObject(group);
+  const size = box.getSize(new THREE.Vector3());
+  const scale = 1.7 / (size.y || 1);
+  group.scale.setScalar(scale);
+  group.position.y = -box.min.y * scale;
+  const mixer = new THREE.AnimationMixer(group);
+  let action = null;
+  if (gltf.animations.length) {
+    const clip = gltf.animations.find(a => /walk/i.test(a.name)) || gltf.animations[0];
+    action = mixer.clipAction(clip);
+    action.play();
+  }
+  const item = { group, mixer, action };
+  cache.set(entry.id, item);
+  return item;
+}
+
+async function showCharacter(entry, btn) {
+  document.querySelectorAll('#chars button').forEach(b => b.classList.toggle('active', b === btn));
+  try {
+    const item = await loadCharacter(entry);
+    if (current) scene.remove(current.group);
+    current = item;
+    scene.add(item.group);
+    if (item.action) { item.action.paused = !playing; item.mixer.timeScale = speed; }
+    statusEl.textContent = entry.label + ' · 걷기 재생 중 (드래그 회전 · 스크롤/핀치 줌)';
+  } catch (err) {
+    statusEl.textContent = '로드 실패: ' + err.message;
+    console.error(err);
+  }
+}
+
+const charsBar = document.getElementById('chars');
+ROSTER.forEach((entry, i) => {
+  const btn = document.createElement('button');
+  btn.textContent = entry.label;
+  btn.addEventListener('click', () => showCharacter(entry, btn));
+  charsBar.appendChild(btn);
+  if (i === 0) showCharacter(entry, btn);
+  else loadCharacter(entry).catch(() => {}); // 나머지 미리 받기
+});
+addEventListener('keydown', e => {
+  const idx = parseInt(e.key, 10) - 1;
+  if (ROSTER[idx]) showCharacter(ROSTER[idx], charsBar.children[idx]);
+});
+
+const playBtn = document.getElementById('playBtn');
+playBtn.addEventListener('click', () => {
+  playing = !playing;
+  playBtn.textContent = playing ? '일시정지' : '재생';
+  if (current?.action) current.action.paused = !playing;
+});
+document.querySelectorAll('[data-speed]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    speed = parseFloat(btn.dataset.speed);
+    document.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('active', b === btn));
+    if (current) current.mixer.timeScale = speed;
+  });
+});
+const spinBtn = document.getElementById('spinBtn');
+spinBtn.addEventListener('click', () => {
+  controls.autoRotate = !controls.autoRotate;
+  controls.autoRotateSpeed = 2.0;
+  spinBtn.classList.toggle('active', controls.autoRotate);
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  camera.position.copy(CAM_HOME);
+  controls.target.set(0, 0.85, 0);
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = clock.getDelta();
+  if (current) current.mixer.update(dt);
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
