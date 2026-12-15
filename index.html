@@ -696,7 +696,7 @@ const ROSTER = [
   { id: 'SAVOR_R1', name: 'SAVOR', revision: 'R1', label: 'SAVOR R1 (냠부장)', role: '냠부장', color: '#5b8a45', file: 'models/dot-revision/SAVOR.glb', shoe: 'trail' },
   { id: 'MIMIC_R2', name: 'MIMIC', revision: 'R2', label: 'MIMIC R2 (밈봇)',   role: '밈봇',   color: '#e56aa0', file: 'models/dot-revision/MIMIC-R2.glb', shoe: 'boots' },
   { id: 'NEX_R1', name: 'NEX', revision: 'R1', label: 'NEX R1 (테크봇)', role: '테크봇', color: '#547bc4', file: 'models/dot-revision/NEX-R1.glb', shoe: 'sneaker' },
-  { id: 'PULSE_R1', name: 'PULSE', revision: 'R1', label: 'PULSE R1 (엑서봇)', role: '엑서봇', color: '#606777', file: 'models/dot-revision/PULSE-R1.glb', shoe: 'sneaker' },
+  { id: 'PULSE_R2', name: 'PULSE', revision: 'R2', label: 'PULSE R2 (엑서봇)', role: '엑서봇', color: '#606777', file: 'models/dot-revision/PULSE-R2.glb', shoe: 'sneaker', preserveCameraGrip: true },
 ];
 
 const characterName = entry => entry.name ?? entry.id;
@@ -1151,7 +1151,7 @@ async function loadCharacter(entry, onProgress = () => {}) {
     action.play();
   }
   const contacts = clip ? detectContacts(group, clip) : { list: [], dur: 0, sig: null };
-  const motion = prepMotion({ group });
+  const motion = prepMotion({ group, entry, clips: gltf.animations });
   const item = { group, mixer, action, entry, contacts, motion, stats: { tris: Math.round(tris), clip: clip?.name || '없음', dur: clip?.duration || 0 } };
   cache.set(entry.id, item);
   return item;
@@ -2232,11 +2232,34 @@ function prepMotion(item) { // 캐릭터 로드 시: 기준(바인드) 포즈와
   const saved = snapPose(g); sk.pose(); g.updateMatrixWorld(true);
   const bind = snapPose(g); applySnap(saved); g.updateMatrixWorld(true);
   const B = boneMap(g);
-  return { sk, bind, B, from: null, t0: 0, ms: 700, active: false, walkSnap: null, squatSnap: null, idleSnap: null };
+  let authoredIdle = null, rightGrip = null;
+  if (item.entry?.preserveCameraGrip && B.mixamorigRightShoulder && B.CameraGrip) {
+    const idle = item.clips?.find(clip => /^idle$/i.test(clip.name));
+    if (idle) {
+      const scales = saved.map(({ b }) => ({ b, scale: b.scale.clone() }));
+      const probe = new THREE.AnimationMixer(g);
+      applySnap(bind); g.updateMatrixWorld(true);
+      probe.clipAction(idle).play();
+      probe.update(0);
+      const sample = snapPose(g);
+      const rightChain = new Set();
+      B.mixamorigRightShoulder.traverse(o => { if (o.isBone) rightChain.add(o); });
+      if (rightChain.has(B.CameraGrip)) {
+        authoredIdle = sample;
+        rightGrip = sample.filter(({ b }) => rightChain.has(b));
+      }
+      probe.stopAllAction();
+      probe.uncacheRoot(g);
+      applySnap(saved);
+      scales.forEach(({ b, scale }) => b.scale.copy(scale));
+      g.updateMatrixWorld(true);
+    }
+  }
+  return { sk, bind, B, authoredIdle, rightGrip, from: null, t0: 0, ms: 700, active: false, walkSnap: null, squatSnap: null, idleSnap: null };
 }
 const easeIO = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 function buildIdle(item) {
-  const M = item.motion; applySnap(M.bind); item.group.updateMatrixWorld(true); return snapPose(item.group);
+  const M = item.motion; applySnap(M.authoredIdle || M.bind); item.group.updateMatrixWorld(true); return snapPose(item.group);
 }
 function solveLeg(hip, knee, foot, target, poleDir) {
   const H = wp(hip), K = wp(knee), F = wp(foot);
@@ -2251,7 +2274,9 @@ function solveLeg(hip, knee, foot, target, poleDir) {
 }
 function buildSquat(item) {
   const M = item.motion, B = M.B, g = item.group;
-  applySnap(M.bind); g.updateMatrixWorld(true);
+  applySnap(M.bind);
+  if (M.rightGrip) applySnap(M.rightGrip);
+  g.updateMatrixWorld(true);
   const hips = B.mixamorigHips;
   const legs = ['Left', 'Right'].map(sd => ({ sd, hip: B['mixamorig' + sd + 'UpLeg'], knee: B['mixamorig' + sd + 'Leg'], foot: B['mixamorig' + sd + 'Foot'], toe: B['mixamorig' + sd + 'ToeBase'] }));
   if (!hips || legs.some(L => !L.hip || !L.knee || !L.foot)) return buildIdle(item);
@@ -2279,6 +2304,7 @@ function buildSquat(item) {
   if (B.mixamorigNeck) rotateWorld(B.mixamorigNeck, X, -0.16); // 고개는 앞을 보게
   // 4) 팔: 손은 무릎 위/앞으로 (팔 IK)
   legs.forEach(L => {
+    if (M.rightGrip && L.sd === 'Right') return; // PULSE: keep the authored camera-holding chain relative to the chest.
     const arm = B['mixamorig' + L.sd + 'Arm'], fore = B['mixamorig' + L.sd + 'ForeArm'], hand = B['mixamorig' + L.sd + 'Hand'];
     if (!arm || !fore || !hand) return;
     const kp = wp(L.knee), side = L.sd === 'Left' ? 1 : -1;
