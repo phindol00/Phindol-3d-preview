@@ -28,10 +28,19 @@
   }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    background: #f5f5f7; color: var(--text); overflow: hidden;
+    /* 은은한 스튜디오 그라데이션 + 비네트로 심도감 */
+    background:
+      radial-gradient(120% 90% at 50% 38%, #ffffff 0%, #f5f5f7 52%, #e6e6eb 100%);
+    color: var(--text); overflow: hidden;
   }
-  @media (prefers-color-scheme: dark) { body { background: #161617; } }
+  @media (prefers-color-scheme: dark) {
+    body { background: radial-gradient(120% 90% at 50% 38%, #2c2c2e 0%, #1c1c1e 55%, #101012 100%); }
+  }
   #app { position: fixed; inset: 0; }
+  #vignette {
+    position: fixed; inset: 0; z-index: 5; pointer-events: none;
+    background: radial-gradient(115% 100% at 50% 46%, rgba(0,0,0,0) 58%, rgba(0,0,0,.10) 100%);
+  }
   canvas { display: block; touch-action: none; }
 
   .glass {
@@ -107,6 +116,7 @@
 </head>
 <body>
 <div id="app"></div>
+<div id="vignette"></div>
 <nav class="glass" id="chars" aria-label="캐릭터 선택"></nav>
 <div class="glass" id="status" role="status"></div>
 <div class="glass" id="controls" aria-label="재생 컨트롤">
@@ -128,6 +138,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // 캐릭터 로스터 — 새 캐릭터는 여기에 한 줄 추가하고 models/ 에 GLB를 넣으면 됩니다.
 const ROSTER = [
@@ -147,46 +158,85 @@ function showStatus(text, sticky = false) {
   if (!sticky) statusTimer = setTimeout(() => statusEl.classList.remove('show'), 1600);
 }
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 1.18; // 밝게, 단 얼굴 과노출 방지 수준
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.getElementById('app').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(matchMedia('(prefers-color-scheme: dark)').matches ? 0x161617 : 0xf5f5f7);
+// 배경은 CSS 그라데이션이 담당 (투명 캔버스)
+// 스튜디오 환경 반사로 재질 심도와 밝기 확보
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
-// 세로 화면에서는 더 멀리서 잡아 상·하단 유리 UI에 캐릭터가 가리지 않게
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 100);
+// 전신이 화면 중앙 하단부에 온전히 들어오도록: 타깃을 캐릭터 중심보다 높게 잡아
+// 화면상 캐릭터를 아래로 내리고, 거리는 세로 화면에서도 머리·발이 안 잘리게
 function homeDistance() {
   const aspect = innerWidth / innerHeight;
-  return aspect < 0.75 ? 5.4 : aspect < 1.1 ? 4.7 : 4.1;
+  return aspect < 0.75 ? 4.6 : aspect < 1.1 ? 4.2 : 3.8;
 }
-const CAM_HOME = new THREE.Vector3(0, 1.05, homeDistance());
+const TARGET_HOME = new THREE.Vector3(0, 1.02, 0);
+const CAM_HOME = new THREE.Vector3(0, 1.28, homeDistance());
 camera.position.copy(CAM_HOME);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 0.82, 0);
+controls.target.copy(TARGET_HOME);
 controls.enableDamping = true;
 controls.minDistance = 1.2;
 controls.maxDistance = 10;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8e, 1.6));
-const key = new THREE.DirectionalLight(0xffffff, 2.2);
-key.position.set(2.5, 4, 3);
+// 조명 배합: 환경광(밝기 베이스) + 키(오른쪽 위, 그림자) + 필(왼쪽, 그림자 완화) + 림(뒤, 윤곽)
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d8de, 1.15));
+const key = new THREE.DirectionalLight(0xfff4e6, 2.6);
+key.position.set(3.2, 4.5, 2.6); // 오른쪽 위에서 → 그림자가 왼쪽으로 길게
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -2.2; key.shadow.camera.right = 2.2;
+key.shadow.camera.top = 2.6; key.shadow.camera.bottom = -1;
+key.shadow.camera.near = 1; key.shadow.camera.far = 14;
+key.shadow.bias = -0.0004;
+key.shadow.radius = 6; // 부드러운 접지 그림자
 scene.add(key);
-const fill = new THREE.DirectionalLight(0xdfe8ff, 0.7);
-fill.position.set(-3, 2, -2);
+const fill = new THREE.DirectionalLight(0xeaf0ff, 0.95);
+fill.position.set(-3, 1.8, 2.5);
 scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff, 1.1);
+rim.position.set(-1.5, 3, -3.5);
+scene.add(rim);
 
+// 바닥 원반: 가장자리가 배경에 녹아드는 라디얼 페이드
+function discTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(128, 128, 10, 128, 128, 128);
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  grad.addColorStop(0, dark ? 'rgba(90,90,98,0.55)' : 'rgba(205,205,214,0.75)');
+  grad.addColorStop(0.72, dark ? 'rgba(70,70,78,0.28)' : 'rgba(220,220,228,0.38)');
+  grad.addColorStop(1, 'rgba(220,220,228,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
 const ground = new THREE.Mesh(
-  new THREE.CircleGeometry(1.6, 48),
-  new THREE.MeshStandardMaterial({ color: 0xe8e8ec, roughness: 1 })
+  new THREE.CircleGeometry(1.9, 64),
+  new THREE.MeshBasicMaterial({ map: discTexture(), transparent: true, depthWrite: false })
 );
 ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.002;
 scene.add(ground);
+// 접지 그림자 전용 평면
+const shadowCatcher = new THREE.Mesh(
+  new THREE.PlaneGeometry(7, 7),
+  new THREE.ShadowMaterial({ opacity: 0.20 })
+);
+shadowCatcher.rotation.x = -Math.PI / 2;
+shadowCatcher.receiveShadow = true;
+scene.add(shadowCatcher);
 
 const loader = new GLTFLoader();
 const cache = new Map();
@@ -246,6 +296,13 @@ async function loadCharacter(entry, silent = false) {
   const scale = 1.7 / (size.y || 1);
   group.scale.setScalar(scale);
   group.position.y = -box.min.y * scale;
+  group.traverse(o => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(m => { if (m && 'envMapIntensity' in m) m.envMapIntensity = 0.55; });
+    }
+  });
   const mixer = new THREE.AnimationMixer(group);
   let action = null;
   if (gltf.animations.length) {
@@ -317,9 +374,9 @@ spinBtn.addEventListener('click', () => {
   spinBtn.classList.toggle('active', controls.autoRotate);
 });
 document.getElementById('resetBtn').addEventListener('click', () => {
-  CAM_HOME.set(0, 1.05, homeDistance());
+  CAM_HOME.set(0, 1.28, homeDistance());
   camera.position.copy(CAM_HOME);
-  controls.target.set(0, 0.82, 0);
+  controls.target.copy(TARGET_HOME);
 });
 
 addEventListener('resize', () => {
