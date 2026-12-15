@@ -280,14 +280,14 @@ body.no-model #hint{opacity:0}
 /* ═══════════ 조명 (포토 스튜디오) ═══════════ */
 #dock{transition:opacity .3s ease,translate .45s cubic-bezier(.2,.9,.25,1),visibility .3s}
 #lightBtn svg{width:19px;height:19px}
-#lightSheet{
+#lightSheet,#soundSheet{
   position:fixed;z-index:12;
   left:calc(var(--sal) + 10px);right:calc(var(--sar) + 10px);bottom:calc(var(--sab) + 10px);
   max-height:min(60vh,540px);border-radius:28px;display:flex;flex-direction:column;overflow:hidden;
   opacity:0;visibility:hidden;translate:0 24px;scale:.97;
   transition:opacity .3s ease,translate .5s cubic-bezier(.2,1.15,.3,1),scale .5s cubic-bezier(.2,1.15,.3,1),visibility .3s;
 }
-#lightSheet[data-open="true"]{opacity:1;visibility:visible;translate:0 0;scale:1}
+#lightSheet[data-open="true"],#soundSheet[data-open="true"]{opacity:1;visibility:visible;translate:0 0;scale:1}
 .ls-head{display:grid;grid-template-columns:1fr auto;gap:8px 10px;padding:12px 12px 6px 16px;align-items:center;flex:none}
 .ls-title{display:flex;align-items:baseline;gap:8px;min-width:0}
 .ls-title b{font-size:16px;font-weight:800}
@@ -360,19 +360,52 @@ body.ls-open #hint{opacity:0}
   body.ls-open #dock{opacity:0;visibility:hidden;translate:0 24px;pointer-events:none}
 }
 @media (min-width:900px){
-  #lightSheet{left:auto;right:calc(var(--sar) + 16px);top:calc(var(--sat) + 88px);bottom:112px;width:352px;max-height:none}
+  #lightSheet,#soundSheet{left:auto;right:calc(var(--sar) + 16px);top:calc(var(--sat) + 88px);bottom:112px;width:352px;max-height:none}
   #chips{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-columns:auto;overflow:visible}
   #lightSheet[data-tab="presets"] .diag-row{display:flex;justify-content:center}
   .diag-row{gap:12px}
 }
 @media (prefers-reduced-motion: reduce){
-  #lightSheet{transition:opacity .01s,visibility .01s;translate:none;scale:1}
+  #lightSheet,#soundSheet{transition:opacity .01s,visibility .01s;translate:none;scale:1}
   #dock{transition:opacity .01s,visibility .01s}
   .tg::after,input[type="range"]::-webkit-slider-thumb{transition:none}
 }
 :root[data-tone="dark"] .ls-tabs button[aria-selected="true"]{color:#2b1d0c}
 #diag .disc{fill:rgba(120,96,60,.10)}
 :root[data-tone="dark"] #diag .disc{fill:rgba(255,255,255,.07)}
+
+/* ═══════════ 발소리 ═══════════ */
+#sndBtn svg{width:19px;height:19px;transition:scale .12s ease}
+#sndBtn.tick svg{scale:1.22}
+#soundSheet .sn-body{display:grid;gap:8px;align-content:start;padding-top:2px}
+.sn-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;font-size:12.5px;font-weight:800;color:var(--ink)}
+.sn-sec{font-size:11px;font-weight:800;color:var(--dim);margin:4px 2px 0;letter-spacing:.02em}
+#surfs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#surfs .chip-p{min-width:0}
+#surfs .chip-p[data-id="studio"]{grid-column:1/-1}
+#surfs .chip-p .sw.em{width:30px;height:30px;display:grid;place-items:center;font-size:20px;line-height:1}
+#surfs .chip-p b,#surfs .chip-p i{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+#snShoe{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;min-width:0}
+#snShoe .em{font-size:26px;line-height:1;flex:none}
+#snShoe .tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+#snShoe b{font-size:13px;font-weight:800}
+#snShoe i{font-style:normal;font-size:11.5px;font-weight:600;line-height:1.45;color:var(--dim);word-break:keep-all;overflow-wrap:anywhere}
+#snInfo{font-size:11px;font-weight:700;color:var(--ink-2);margin:0 2px;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+.sn-hint{font-size:10.5px;font-weight:600;color:var(--dim);line-height:1.35;min-width:0;word-break:keep-all}
+#soundSheet .ls-foot{gap:12px}
+@media (prefers-reduced-motion: reduce){#sndBtn svg{transition:none}#sndBtn.tick svg{scale:1}}
+
+/* 모바일(≤420px): 컨트롤이 하나 늘어도 독 안에 들어가도록 버튼을 살짝 압축 */
+@media (max-width:420px){
+  #bar{gap:3px}
+  #bar .ctl{height:36px;min-width:33px;padding:0 4px;border-radius:12px}
+  #bar .ctl svg{width:17px;height:17px}
+  #bar #sndBtn svg,#bar #lightBtn svg{width:17px;height:17px}
+  #playBtn{width:38px;height:38px}
+  #speeds button{min-width:31px;padding:0 4px}
+  #bar .sep{margin:0}
+}
+.ls-title .emo{font-style:normal;font-size:13px;line-height:1;align-self:center;margin-right:-4px}
 </style>
 <script type="importmap">
 { "imports": {
@@ -411,6 +444,7 @@ body.ls-open #hint{opacity:0}
     <div><span>애니메이션</span><b id="mClip">—</b></div>
     <div><span>길이</span><b id="mDur">—</b></div>
     <div><span>폴리곤</span><b id="mTri">—</b></div>
+    <div><span>신발</span><b id="mShoe">—</b></div>
   </div>
   <div class="prog">
     <div class="track"><div class="fill" id="progFill"></div></div>
@@ -454,6 +488,7 @@ body.ls-open #hint{opacity:0}
     <button class="ctl glass-sm" id="lightBtn" aria-label="조명" title="조명 (L)" aria-expanded="false" aria-controls="lightSheet">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     </button>
+    <button class="ctl glass-sm" id="sndBtn" aria-label="발소리 꺼짐 (켜기)" title="발소리 (S)" aria-pressed="false" aria-expanded="false" aria-controls="soundSheet"></button>
     <button class="ctl glass-sm" id="fsBtn" aria-label="전체 화면" title="전체 화면" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
     </button>
@@ -516,6 +551,29 @@ body.ls-open #hint{opacity:0}
   </div>
 </section>
 
+<section class="panel" id="soundSheet" data-open="false" role="dialog" aria-label="발소리 설정" inert>
+  <div class="ls-head">
+    <div class="ls-title"><b>공간 · 발소리</b><em class="emo" id="snEmo">👟</em><span id="snCur">크록스</span></div>
+    <div class="ls-act">
+      <button class="glass-sm ls-b" id="snClose" aria-label="닫기" title="닫기 (S)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="ls-body sn-body">
+    <div class="sn-row"><span id="snOnLbl">발소리 켜기</span><button class="tg" id="tSnd" role="switch" aria-checked="false" aria-labelledby="snOnLbl"></button></div>
+    <div class="rw"><label for="sVol">볼륨</label><input type="range" id="sVol" min="0" max="100" step="1"><span class="v" id="vVol">50%</span></div>
+    <div class="sn-sec">공간(바닥) · 조명도 함께 바뀌어요</div>
+    <div id="surfs" role="listbox" aria-label="공간(바닥)"></div>
+    <div id="snShoe" class="glass-sm"><span class="em" id="snEm">👟</span><span class="tx"><b id="snName">크록스</b><i id="snDesc"></i></span></div>
+    <p id="snInfo"></p>
+  </div>
+  <div class="ls-foot">
+    <span class="sn-hint">아이폰은 무음 스위치를 꺼야 들려요</span>
+    <button class="glass-sm ls-reset" id="snTest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.04 1.04 0 0 0 8 5.14z"/></svg>들어보기</button>
+  </div>
+</section>
+
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -532,10 +590,10 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 //   · 애니메이션 클립 이름에 walk 가 들어가면 우선 재생, 없으면 첫 번째 클립
 // ═══════════════════════════════════════════════════════════════
 const ROSTER = [
-  { id: 'PHIN',  label: 'PHIN (대표)',     role: '대표',   color: '#c9962e', file: 'models/PHIN.glb' },
+  { id: 'PHIN',  label: 'PHIN (대표)',     role: '대표',   color: '#c9962e', file: 'models/PHIN.glb', shoe: 'crocs' },
   { id: 'PULSE', label: 'PULSE (엑서봇)',  role: '엑서봇', color: '#3b3b40', file: null },
   { id: 'NEX',   label: 'NEX (테크봇)',    role: '테크봇', color: '#3a6fd8', file: null },
-  { id: 'SAVOR', label: 'SAVOR (냠부장)',  role: '냠부장', color: '#5b8a45', file: 'models/SAVOR.glb' },
+  { id: 'SAVOR', label: 'SAVOR (냠부장)',  role: '냠부장', color: '#5b8a45', file: 'models/SAVOR.glb', shoe: 'trail' },
   { id: 'MIMIC', label: 'MIMIC (밈봇)',    role: '밈봇',   color: '#e56aa0', file: null },
 ];
 
@@ -811,7 +869,8 @@ const envMats = new Set();
 function registerEnvMat(m) { if (m.userData.envBase === undefined) m.userData.envBase = m.envMapIntensity; envMats.add(m); m.envMapIntensity = m.userData.envBase * LIGHT_ENV; }
 registerEnvMat(podium.material);
 
-function applyState(s) {
+function applyState(s0) {
+  const s = envOverlay(s0); // 환경(바닥) 보정은 프리셋/수동 값 위에 오버레이
   key.position.copy(SUBJ).addScaledVector(dirFrom(s.kAz, s.kEl), 6);
   key.color.copy(kelvin(s.kK)); key.intensity = s.kInt;
   key.shadow.radius = 2 + s.kSoft * 14;
@@ -829,7 +888,8 @@ function applyState(s) {
   fade.material.color.copy(s.fade);
   podium.material.color.copy(s.pod);
   shadowCatcher.material.opacity = s.shOp * (1 - 0.3 * s.kSoft);
-  if (gz.visible) updateGizmos(s);
+  bounceL.position.copy(SUBJ).addScaledVector(dirFrom(s.kAz, -55), 6); if (s.bncC) bounceL.color.copy(s.bncC); bounceL.intensity = (s.bnc || 0) * Math.min(s.kInt, 3);
+  if (gz.visible) updateGizmos(s0);
 }
 
 // 상태 · 전환(약 500ms) · 저장
@@ -841,6 +901,7 @@ function goTo(target, ms, tone) {
   tw = { from: cloneS(live), to: target, t0: performance.now(), ms: ms, tone: tone || null };
 }
 function lightTick() {
+  if (etw) { const q = Math.min(1, (performance.now() - etw.t0) / etw.ms), ee = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; ENV_CUR = q >= 1 ? etw.to : lerpEnv(etw.from, etw.to, ee); if (q >= 1) etw = null; if (!tw && live) { applyState(live); if (sheetOpen) drawDiag(); } }
   if (!tw) return;
   const t = Math.min(1, (performance.now() - tw.t0) / tw.ms);
   const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -983,9 +1044,477 @@ async function loadCharacter(entry, onProgress = () => {}) {
     action = mixer.clipAction(clip);
     action.play();
   }
-  const item = { group, mixer, action, entry, stats: { tris: Math.round(tris), clip: clip?.name || '없음', dur: clip?.duration || 0 } };
+  const contacts = clip ? detectContacts(group, clip) : { list: [], dur: 0, sig: null };
+  const item = { group, mixer, action, entry, contacts, stats: { tris: Math.round(tris), clip: clip?.name || '없음', dur: clip?.duration || 0 } };
   cache.set(entry.id, item);
   return item;
+}
+
+// ═══════════════ 발소리: 발 접지 감지 ═══════════════
+// 걷기 클립을 촘촘히 샘플링해 좌/우 발(mixamorig:*Foot/ToeBase)의 월드 높이를 읽고, 내려와 바닥에 닿는 순간(접지)을 찾는다.
+function sampleFeet(group, clip) {
+  const B = {};
+  group.traverse(o => { if (o.isBone) { const m = /(Left|Right)(Foot|ToeBase)$/.exec(o.name); if (m) B[m[1][0] + m[2]] = o; } });
+  if (!B.LFoot || !B.RFoot) return null;
+  const mx = new THREE.AnimationMixer(group);
+  const act = mx.clipAction(clip); act.play();
+  const dur = clip.duration, N = Math.max(60, Math.round(dur * 120));
+  const S = { dur, N, t: [], LF: [], LT: [], RF: [], RT: [] };
+  const v = new THREE.Vector3();
+  for (let i = 0; i < N; i++) {
+    const t = i * dur / N;
+    act.time = t; mx.update(0); group.updateMatrixWorld(true);
+    S.t.push(t);
+    S.LF.push(B.LFoot.getWorldPosition(v).y); S.RF.push(B.RFoot.getWorldPosition(v).y);
+    S.LT.push(B.LToeBase ? B.LToeBase.getWorldPosition(v).y : S.LF[i]); S.RT.push(B.RToeBase ? B.RToeBase.getWorldPosition(v).y : S.RF[i]);
+  }
+  mx.stopAllAction(); mx.uncacheRoot(group);
+  return S;
+}
+function detectContacts(group, clip) {
+  const S = sampleFeet(group, clip);
+  if (!S) return { list: [], dur: clip.duration, sig: null };
+  const N = S.N, list = [];
+  ['L', 'R'].forEach(side => {
+    // 발 높이 = 발목과 발끝 중 낮은 쪽 (접지 중엔 발끝이 바닥 근처에 머문다)
+    const h = S[side + 'F'].map((f, i) => Math.min(f, S[side + 'T'][i]));
+    const sorted = h.slice().sort((x, y) => x - y);
+    const ground = sorted[Math.floor(N * 0.25)];            // 바닥 높이(스탠스 구간의 높이)
+    const hi = sorted[N - 1];
+    const TH = ground + Math.max(0.012, 0.08 * (hi - ground));
+    // 임계값 위에서 아래로 내려오는 모든 시점 중, 직전 스윙 정점이 가장 높은 것 = 진짜 접지 (작은 굴곡은 걸러짐)
+    let best = null;
+    for (let i = 0; i < N; i++) {
+      const i0 = i, i1 = (i + 1) % N;
+      if (h[i0] >= TH && h[i1] < TH) {
+        let peak = 0; for (let k = 0; k < Math.round(N * 0.45); k++) peak = Math.max(peak, h[(i0 - k + N) % N]);
+        const f = (h[i0] - TH) / Math.max(1e-9, h[i0] - h[i1]);
+        const t = (S.t[i0] + f * (S.dur / N)) % S.dur;
+        if (!best || peak > best.peak) best = { t, side, peak };
+      }
+    }
+    if (best) list.push({ t: best.t, side });
+  });
+  list.sort((a, b) => a.t - b.t);
+  return { list, dur: S.dur, sig: S };
+}
+
+// ═══════════════ 발소리: 신발 프로파일 + Web Audio 합성 ═══════════════
+// 레이어: thump(몸통 저음) · noise(필터 노이즈) · ping(공명/딸깍) · squeak(마찰음, 확률). 매 걸음마다 피치·음량·음색·패닝을 랜덤 변주.
+const SHOES = {
+  crocs: { name: '크록스', emoji: '👟', gain: 1.0, desc: '말랑한 폼 소재가 바닥을 톡톡 치는 소리, 가끔 뽀드득 삑 하는 마찰음.',
+    layers: [
+      { k: 'thump', f0: 175, f1: 68, dur: 0.11, g: 0.62 },
+      { k: 'noise', ft: 'bp', f: 1100, q: 0.7, dur: 0.07, g: 0.34 },
+      { k: 'ping', f: 520, w: 'sine', dur: 0.09, g: 0.12 },
+      { k: 'noise', ft: 'hp', f: 3600, q: 0.7, dur: 0.03, g: 0.07, at: 0.002 },
+      { k: 'thump', f0: 220, f1: 120, dur: 0.06, g: 0.22, at: 0.055 },
+      { k: 'squeak', p: 0.4, f0: 2400, f1: 1750, dur: 0.075, g: 0.05, at: 0.012 } ] },
+  sneaker: { name: '스니커즈', emoji: '👟', gain: 1.0, desc: '고무 밑창이 바닥을 눌렀다 떼는 둔탁하고 부드러운 소리.',
+    layers: [
+      { k: 'thump', f0: 135, f1: 60, dur: 0.1, g: 0.55 },
+      { k: 'noise', ft: 'lp', f: 1900, q: 0.6, dur: 0.09, g: 0.36 },
+      { k: 'noise', ft: 'bp', f: 3800, q: 1.2, dur: 0.05, g: 0.11, at: 0.01 },
+      { k: 'thump', f0: 160, f1: 90, dur: 0.05, g: 0.2, at: 0.05 },
+      { k: 'squeak', p: 0.12, f0: 2800, f1: 2400, dur: 0.06, g: 0.035, at: 0.02 } ] },
+  trail: { name: '트레일 스니커즈', emoji: '👟', gain: 1.0, desc: '두툼한 러그 밑창이 바닥을 짓누르는 묵직하고 살짝 자글거리는 소리.',
+    layers: [
+      { k: 'thump', f0: 110, f1: 52, dur: 0.13, g: 0.68 },
+      { k: 'noise', ft: 'lp', f: 1500, q: 0.6, dur: 0.11, g: 0.4 },
+      { k: 'noise', ft: 'bp', f: 2600, q: 0.9, dur: 0.07, g: 0.2, at: 0.006 },
+      { k: 'noise', ft: 'hp', f: 5200, q: 0.7, dur: 0.035, g: 0.07, at: 0.012 },
+      { k: 'thump', f0: 140, f1: 75, dur: 0.07, g: 0.26, at: 0.055 },
+      { k: 'squeak', p: 0.08, f0: 2600, f1: 2200, dur: 0.06, g: 0.03, at: 0.02 } ] },
+  dress: { name: '구두', emoji: '👞', gain: 0.9, desc: '단단한 굽이 바닥에 또각 부딪히는 선명한 클릭음과 맑은 울림.',
+    layers: [
+      { k: 'noise', ft: 'hp', f: 2800, q: 0.8, dur: 0.016, g: 0.34, att: 0.003 },
+      { k: 'ping', f: 1850, r: 1.78, w: 'triangle', dur: 0.13, g: 0.24 },
+      { k: 'noise', ft: 'bp', f: 5200, q: 1.5, dur: 0.02, g: 0.16, at: 0.003 },
+      { k: 'thump', f0: 170, f1: 95, dur: 0.06, g: 0.3 },
+      { k: 'noise', ft: 'hp', f: 3200, q: 0.8, dur: 0.012, g: 0.3, at: 0.065 },
+      { k: 'ping', f: 1500, r: 1.9, w: 'triangle', dur: 0.07, g: 0.1, at: 0.065 } ] },
+  boots: { name: '부츠', emoji: '🥾', gain: 1.0, desc: '두꺼운 가죽 밑창이 묵직하게 쿵 내려앉는 소리, 가끔 가죽 삐걱임.',
+    layers: [
+      { k: 'thump', f0: 92, f1: 44, dur: 0.18, g: 0.85 },
+      { k: 'noise', ft: 'lp', f: 1150, q: 0.6, dur: 0.14, g: 0.5 },
+      { k: 'noise', ft: 'bp', f: 2300, q: 0.8, dur: 0.09, g: 0.22, at: 0.004 },
+      { k: 'ping', f: 240, w: 'sine', dur: 0.16, g: 0.14 },
+      { k: 'thump', f0: 120, f1: 60, dur: 0.09, g: 0.32, at: 0.07 },
+      { k: 'squeak', p: 0.25, w: 'sawtooth', f0: 420, f1: 330, dur: 0.16, g: 0.028, at: 0.03, lp: 900 } ] },
+  barefoot: { name: '맨발', emoji: '🦶', gain: 1.0, desc: '발바닥이 바닥에 살짝 달라붙었다 떨어지는 촉촉하고 낮은 찰박 소리.',
+    layers: [
+      { k: 'noise', ft: 'bp', f: 700, q: 0.6, dur: 0.06, g: 0.42 },
+      { k: 'thump', f0: 125, f1: 60, dur: 0.08, g: 0.4 },
+      { k: 'noise', ft: 'hp', f: 3000, q: 0.7, dur: 0.02, g: 0.08, at: 0.001 },
+      { k: 'thump', f0: 165, f1: 90, dur: 0.05, g: 0.16, at: 0.05 },
+      { k: 'noise', ft: 'bp', f: 1200, q: 0.9, dur: 0.07, g: 0.1, at: 0.09 } ] },
+  slippers: { name: '슬리퍼', emoji: '🩴', gain: 1.0, desc: '바닥을 슬쩍 끌다가 탁 하고 치는 가벼운 슬리퍼 소리.',
+    layers: [
+      { k: 'noise', ft: 'bp', f: 1800, q: 0.7, dur: 0.16, g: 0.26, att: 0.035, f1: 1100 },
+      { k: 'noise', ft: 'bp', f: 1200, q: 0.8, dur: 0.05, g: 0.4, at: 0.06 },
+      { k: 'thump', f0: 115, f1: 62, dur: 0.08, g: 0.32, at: 0.058 },
+      { k: 'noise', ft: 'hp', f: 4200, q: 0.7, dur: 0.02, g: 0.1, at: 0.062 } ] },
+  sandal: { name: '샌들', emoji: '🩴', gain: 1.0, desc: '밑창이 발에 짝 붙었다 떨어지는 경쾌한 슬랩 소리.',
+    layers: [
+      { k: 'noise', ft: 'bp', f: 1500, q: 0.9, dur: 0.05, g: 0.46 },
+      { k: 'thump', f0: 145, f1: 80, dur: 0.07, g: 0.36 },
+      { k: 'ping', f: 900, w: 'sine', dur: 0.06, g: 0.08 },
+      { k: 'noise', ft: 'hp', f: 3600, q: 0.7, dur: 0.03, g: 0.12, at: 0.07 },
+      { k: 'thump', f0: 170, f1: 100, dur: 0.04, g: 0.14, at: 0.07 } ] }
+};
+const SURF = {
+  studio: { name: '스튜디오', emoji: '🎬', sub: '기본 · 매끈한 바닥', lp: 9000, dry: 1.0, wet: 0.14, len: 0.22, decay: 5.5, bright: 0.5, gain: 1.0, body: 1.0, hi: 0.8 },
+  stone:  { name: '돌길', emoji: '🪨', sub: '단단한 또각, 잔 자갈', lp: 8200, dry: 1.0, wet: 0.13, len: 0.5, decay: 4.2, bright: 0.75, gain: 1.0, body: 0.75, hi: 1.0,
+    extra: [{ k: 'ping', f: 700, w: 'sine', dur: 0.05, g: 0.05 }], grains: { n: 4, spread: 0.06, f: 3000, q: 1.2, g: 0.05 } },
+  dirt:   { name: '흙길', emoji: '🟤', sub: '보슬보슬 부스럭', lp: 5200, dry: 1.0, wet: 0.05, len: 0.16, decay: 7, bright: 0.25, gain: 0.9, body: 0.6, hi: 0.45,
+    extra: [{ k: 'noise', ft: 'bp', f: 1500, q: 0.6, dur: 0.1, g: 0.2, att: 0.012 }], grains: { n: 7, spread: 0.1, f: 2300, q: 0.9, g: 0.07 } },
+  deck:   { name: '나무데크', emoji: '🪵', sub: '속 빈 퉁 소리', lp: 7000, dry: 0.95, wet: 0.17, len: 0.34, decay: 4.5, bright: 0.5, gain: 1.0, body: 1.15, hi: 0.6,
+    extra: [{ k: 'ping', f: 165, w: 'sine', dur: 0.22, g: 0.2 }, { k: 'ping', f: 340, w: 'sine', dur: 0.12, g: 0.07, at: 0.004 }, { k: 'squeak', p: 0.1, w: 'sine', f0: 700, f1: 560, dur: 0.12, g: 0.018, at: 0.03 }] },
+  grass:  { name: '풀길', emoji: '🌿', sub: '사각사각 먹먹함', lp: 3600, dry: 1.0, wet: 0.04, len: 0.12, decay: 8, bright: 0.15, gain: 0.85, body: 0.35, hi: 0.2,
+    extra: [{ k: 'noise', ft: 'bp', f: 3000, q: 0.5, dur: 0.2, g: 0.16, att: 0.035, f1: 2100 }], grains: { n: 10, spread: 0.17, f: 4200, q: 0.6, g: 0.045 } }
+};
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const NOISE_BUFS = new WeakMap();
+function noiseBuf(ctx) {
+  let b = NOISE_BUFS.get(ctx);
+  if (!b) {
+    const n = Math.floor(ctx.sampleRate * 1.6); b = ctx.createBuffer(1, n, ctx.sampleRate);
+    const d = b.getChannelData(0); let s = 12345;
+    for (let i = 0; i < n; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; d[i] = (s / 4294967296) * 2 - 1; }
+    NOISE_BUFS.set(ctx, b);
+  }
+  return b;
+}
+function makeIR(ctx, S) { // 바닥 재질별 잔향 임펄스 응답 (감쇠 노이즈, 재질에 따라 밝기 조절)
+  const n = Math.max(64, Math.floor(ctx.sampleRate * S.len)), ir = ctx.createBuffer(2, n, ctx.sampleRate);
+  const a = 0.15 + S.bright * 0.85;
+  for (let c = 0; c < 2; c++) {
+    const d = ir.getChannelData(c); let s = 777 + c * 91, y = 0;
+    for (let i = 0; i < n; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; const x = (s / 4294967296) * 2 - 1; y += a * (x - y); d[i] = y * Math.exp(-S.decay * i / n * 2.2) * (1 - i / n); }
+  }
+  return ir;
+}
+function makeBus(ctx, surfId, vol) {
+  const input = ctx.createGain(), lp = ctx.createBiquadFilter(), dry = ctx.createGain(), wet = ctx.createGain(), conv = ctx.createConvolver();
+  const master = ctx.createGain(), comp = ctx.createDynamicsCompressor();
+  lp.type = 'lowpass'; lp.Q.value = 0.4;
+  comp.threshold.value = -22; comp.knee.value = 14; comp.ratio.value = 2.5; comp.attack.value = 0.002; comp.release.value = 0.14;
+  input.connect(lp); lp.connect(dry); lp.connect(conv); conv.connect(wet); dry.connect(master); wet.connect(master); master.connect(comp); comp.connect(ctx.destination);
+  const bus = { input, lp, dry, wet, conv, master, surf: null };
+  tuneBus(bus, ctx, surfId, vol);
+  return bus;
+}
+function tuneBus(bus, ctx, surfId, vol) {
+  const S = SURF[surfId] || SURF.studio;
+  bus.lp.frequency.value = S.lp; bus.dry.gain.value = S.dry; bus.wet.gain.value = S.wet;
+  if (bus.surf !== surfId) { bus.conv.buffer = makeIR(ctx, S); bus.surf = surfId; }
+  bus.master.gain.value = 1.0 * vol * vol; // 기본 음량은 이전의 약 30%
+}
+function envG(g, t, att, dur, peak) { const p = g.gain; p.setValueAtTime(0.0001, t); p.linearRampToValueAtTime(Math.max(0.0002, peak), t + att); p.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, att + 0.005)); }
+function playLayer(ctx, out, L, t, v) {
+  const g = ctx.createGain(); g.connect(out);
+  const gain = L.g * (0.85 + v.rnd() * 0.3);
+  if (L.k === 'thump') {
+    const o = ctx.createOscillator(); o.type = L.w || 'sine';
+    o.frequency.setValueAtTime(L.f0 * v.pitch, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, L.f1 * v.pitch), t + L.dur * 0.8);
+    envG(g, t, 0.008, L.dur, gain); o.connect(g); o.start(t); o.stop(t + L.dur + 0.03);
+  } else if (L.k === 'noise') {
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf(ctx);
+    const f = ctx.createBiquadFilter(); f.type = { bp: 'bandpass', lp: 'lowpass', hp: 'highpass' }[L.ft];
+    f.frequency.setValueAtTime(L.f * v.bright * v.pitch, t); if (L.f1) f.frequency.exponentialRampToValueAtTime(L.f1 * v.bright * v.pitch, t + L.dur);
+    f.Q.value = (L.q || 0.7) * (0.85 + v.rnd() * 0.3);
+    envG(g, t, L.att || 0.006, L.dur, gain); src.connect(f); f.connect(g); src.start(t, v.rnd() * 1.0); src.stop(t + L.dur + 0.03);
+  } else if (L.k === 'ping') {
+    const o1 = ctx.createOscillator(); o1.type = L.w || 'triangle'; o1.frequency.value = L.f * v.pitch * (0.97 + v.rnd() * 0.06);
+    envG(g, t, 0.004, L.dur, gain); o1.connect(g); o1.start(t); o1.stop(t + L.dur + 0.03);
+    if (L.r) { const o2 = ctx.createOscillator(), g2 = ctx.createGain(); o2.type = 'sine'; o2.frequency.value = L.f * L.r * v.pitch; g2.gain.value = 0.5; o2.connect(g2); g2.connect(g); o2.start(t); o2.stop(t + L.dur + 0.03); }
+  } else if (L.k === 'squeak') {
+    const o = ctx.createOscillator(); o.type = L.w || 'sine';
+    const j = 0.92 + v.rnd() * 0.16;
+    o.frequency.setValueAtTime(L.f0 * j, t); o.frequency.exponentialRampToValueAtTime(L.f1 * j, t + L.dur);
+    const am = ctx.createGain(); am.gain.value = 0.55; // 마찰(스틱-슬립) 느낌의 빠른 진폭 떨림
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.type = 'square'; lfo.frequency.value = 60 + v.rnd() * 60; lg.gain.value = 0.45; lfo.connect(lg); lg.connect(am.gain);
+    let node = o; if (L.lp) { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = L.lp; o.connect(lp); node = lp; }
+    envG(g, t, 0.006, L.dur, gain); node.connect(am); am.connect(g); o.start(t); lfo.start(t); o.stop(t + L.dur + 0.03); lfo.stop(t + L.dur + 0.03);
+  }
+}
+// 한 걸음 합성: t = AudioContext 시간(초), side = 'L' | 'R'
+let STEP_DRIFT = 1;
+function synthStep(ctx, bus, shoeId, surfId, t, side, rnd) {
+  const P = SHOES[shoeId]; if (!P) return;
+  const S = SURF[surfId] || SURF.studio;
+  STEP_DRIFT = Math.min(1.12, Math.max(0.86, STEP_DRIFT + (rnd() - 0.5) * 0.14)); // 걸음마다 천천히 흔들리는 세기
+  const pitch = Math.exp((rnd() - 0.5) * 0.2) * (side === 'L' ? 0.975 : 1.025);
+  const bright = Math.exp((rnd() - 0.5) * 0.4);
+  const out = ctx.createGain(); out.gain.value = (1 + (rnd() - 0.5) * 0.36) * STEP_DRIFT * S.gain * P.gain;
+  let node = out;
+  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = (side === 'L' ? -1 : 1) * (0.1 + rnd() * 0.12); out.connect(p); node = p; }
+  node.connect(bus.input);
+  const v = { pitch, bright, rnd };
+  const layers = [];
+  P.layers.forEach(L => {
+    const c = Object.assign({}, L);
+    if (L.k === 'thump') c.g = L.g * S.body;
+    else if (L.k === 'ping' || L.k === 'squeak' || (L.k === 'noise' && L.ft === 'hp')) c.g = L.g * S.hi * 0.7; // 날카로운 성분은 줄여 은은하게
+    layers.push(c);
+  });
+  (S.extra || []).forEach(L => layers.push(Object.assign({}, L)));
+  if (S.grains) for (let i = 0; i < S.grains.n; i++) layers.push({ k: 'noise', ft: 'bp', f: S.grains.f * (0.6 + rnd() * 0.9), q: S.grains.q * 3, dur: 0.012 + rnd() * 0.018, g: S.grains.g * (0.4 + rnd() * 0.9), at: 0.01 + rnd() * S.grains.spread, att: 0.003 });
+  for (let i = 0; i < layers.length; i++) {
+    const L = layers[i];
+    if (L.p !== undefined && rnd() > L.p) continue;
+    playLayer(ctx, out, L, t + (L.at || 0) * (0.85 + rnd() * 0.3) + (rnd() - 0.3) * 0.006, v);
+  }
+}
+// 오프라인 렌더 (WAV 샘플 / 영상 합성용). events = [{t, side}] (초)
+async function renderFootstepsOffline(shoeId, surfId, events, total, opt) {
+  opt = opt || {};
+  const sr = 44100, oc = new OfflineAudioContext(2, Math.ceil(sr * total), sr);
+  const bus = makeBus(oc, surfId, opt.vol === undefined ? 0.8 : opt.vol), rnd = mulberry32(opt.seed || 7);
+  events.forEach(e => synthStep(oc, bus, shoeId, surfId, e.t, e.side, rnd));
+  return oc.startRendering();
+}
+async function renderWavB64(shoeId, surfId, events, total, opt) {
+  const buf = await renderFootstepsOffline(shoeId, surfId, events, total, opt);
+  const n = buf.length, ch = [buf.getChannelData(0), buf.getChannelData(1)];
+  const ab = new ArrayBuffer(44 + n * 4), dv = new DataView(ab);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); dv.setUint32(4, 36 + n * 4, true); ws(8, 'WAVE'); ws(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true);
+  dv.setUint32(24, buf.sampleRate, true); dv.setUint32(28, buf.sampleRate * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); ws(36, 'data'); dv.setUint32(40, n * 4, true);
+  let peak = 0, sq = 0;
+  for (let i = 0; i < n; i++) for (let c = 0; c < 2; c++) {
+    const x = Math.max(-1, Math.min(1, ch[c][i])); peak = Math.max(peak, Math.abs(x)); sq += x * x;
+    dv.setInt16(44 + (i * 2 + c) * 2, x < 0 ? x * 32768 : x * 32767, true);
+  }
+  const u = new Uint8Array(ab); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return { b64: btoa(s), peak, rms: Math.sqrt(sq / (n * 2)), seconds: n / buf.sampleRate };
+}
+
+// ── 런타임: 상태 · AudioContext(첫 탭에서 잠금 해제) · 접지 스케줄링
+const SND_KEY = 'phindol3d.snd.v1';
+const SND = { on: false, vol: 0.5, surf: 'studio' };
+try { const o = JSON.parse(localStorage.getItem(SND_KEY) || 'null'); if (o) { SND.on = !!o.on; if (typeof o.vol === 'number') SND.vol = Math.max(0, Math.min(1, o.vol)); if (SURF[o.surf]) SND.surf = o.surf; } } catch (e) { /* 무시 */ }
+let SAVED_SURF = SND.surf; // ?ground= 파라미터로 임시 지정된 바닥은 저장하지 않음
+function saveSnd() { try { localStorage.setItem(SND_KEY, JSON.stringify({ on: SND.on, vol: SND.vol, surf: SAVED_SURF })); } catch (e) { /* 무시 */ } }
+let ac = null, sbus = null;
+const stepRnd = Math.random;
+function ensureAudio() {
+  if (ac) return ac;
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* iOS 16.4+ 무음 스위치 우회 */ }
+  ac = new C({ latencyHint: 'interactive' });
+  sbus = makeBus(ac, SND.surf, SND.vol);
+  return ac;
+}
+function unlockAudio() { // 반드시 사용자 제스처(탭/클릭) 안에서 호출 — iOS 대응
+  const c = ensureAudio(); if (!c) return false;
+  if (c.state !== 'running') c.resume();
+  try { const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch (e) { /* 무시 */ }
+  return true;
+}
+function retuneAudio() { if (ac && sbus) tuneBus(sbus, ac, SND.surf, SND.vol); }
+document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (SND.on) ac.resume(); });
+['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, () => { if (SND.on && (!ac || ac.state !== 'running')) unlockAudio(); }, { capture: true, passive: true }));
+
+const FS = { log: [], prev: 0, u: 0, last: 0, item: null, fired: 0 };
+const FS_LOOK = 0.05; // 오디오 시간 기준 미리 예약하는 창 (출력 지연 보정)
+function fsFire(item, ci, cycle, delay) {
+  const c = item.contacts.list[ci], shoe = item.entry.shoe;
+  FS.fired++;
+  FS.log.push({ id: item.entry.id, shoe, surf: SND.surf, side: c.side, animT: +c.t.toFixed(3), cycle, delay: +delay.toFixed(3), audio: !!(SND.on && ac && ac.state === 'running') });
+  if (FS.log.length > 400) FS.log.shift();
+  if (!SND.on) return;
+  if (typeof sndFlash === 'function') sndFlash();
+  if (!shoe || !ac || ac.state !== 'running') return;
+  synthStep(ac, sbus, shoe, SND.surf, ac.currentTime + Math.max(0, delay) + 0.004, c.side, stepRnd);
+}
+// t = 현재 클립 시간(0..dur), dt = 실제 프레임 간격, spd = 재생 속도. 접지 시각을 오디오 시계에 예약한다.
+function footAdvance(item, t, dt, spd) {
+  const dur = item.contacts.dur;
+  if (FS.item !== item) { FS.item = item; FS.prev = t; FS.u = t; FS.last = t; return; }
+  let d = t - FS.prev;
+  if (d < -dur * 0.5) d += dur;                 // 루프 되감김 (펼친 시간 U는 계속 증가 → 이중 발사 없음)
+  FS.prev = t;
+  if (d === 0) return;                          // 일시정지: 무음
+  if (d < 0 || dt > 0.25 || d > dur * 0.45) { FS.u = t; FS.last = t; return; } // 시크 / 탭 복귀 / 프레임 정체 → 재동기화(소리 없음)
+  FS.u += d;
+  const hz = FS.u + FS_LOOK * Math.max(0.25, spd);
+  const k0 = Math.floor(FS.last / dur), k1 = Math.floor(hz / dur), list = item.contacts.list;
+  for (let k = k0; k <= k1; k++) for (let ci = 0; ci < list.length; ci++) {
+    const u = list[ci].t + k * dur;
+    if (u > FS.last && u <= hz) fsFire(item, ci, k, (u - FS.u) / Math.max(0.1, spd));
+  }
+  FS.last = Math.max(FS.last, hz);
+}
+function footTick(item, dt) {
+  if (!item || !item.action || !item.contacts || !item.contacts.list.length) { FS.item = null; return; }
+  footAdvance(item, item.action.time, dt, speed);
+}
+function fsReset() { FS.item = null; FS.log.length = 0; FS.fired = 0; }
+
+// ═══════════════ 공간(바닥) 선택: 절차적 텍스처 + 환경 조명 동기화 ═══════════════
+// 바닥을 바꾸면 ① 바닥 텍스처 ② 환경광(배경·바운스·색온도·노출) ③ 발소리 재질이 함께 바뀐다.
+// 환경 보정은 사진 프리셋/수동 값 위에 얹히는 '오버레이'라서 슬라이더·다이어그램 값은 그대로 유지된다.
+const ENVS = {
+  studio: { amt: 0 },
+  stone: { amt: 1, bg: 0xc9ced6, bgE: 0x9aa1ab, bgMix: 0.42, bounce: 0x9a968e, bounceAmt: 0.55, sky: 0xdfe8f5, skyAmt: 0.3, dK: 250, expMul: 1.0, bncInt: 0.10, glR: 0xcfd8e8, glRi: 0.10, glL: 0x000000, glLi: 0 },
+  dirt:  { amt: 1, bg: 0xe6d2b0, bgE: 0xb48e63, bgMix: 0.42, bounce: 0x8a6240, bounceAmt: 0.7, sky: 0xfff0d6, skyAmt: 0.28, dK: -180, expMul: 1.04, bncInt: 0.14, glR: 0xffd49a, glRi: 0.16, glL: 0x000000, glLi: 0 },
+  deck:  { amt: 1, bg: 0xf3e0c0, bgE: 0xc79f6c, bgMix: 0.42, bounce: 0xb27a42, bounceAmt: 0.75, sky: 0xfff0da, skyAmt: 0.3, dK: -280, expMul: 1.0, bncInt: 0.16, glR: 0x000000, glRi: 0, glL: 0xffe0aa, glLi: 0.14 },
+  grass: { amt: 1, bg: 0xd9ecd6, bgE: 0x9cc184, bgMix: 0.46, bounce: 0x5f8c3a, bounceAmt: 0.8, sky: 0xe6f6e4, skyAmt: 0.32, dK: 120, expMul: 1.06, bncInt: 0.16, glR: 0xf4ffd0, glRi: 0.14, glL: 0x000000, glLi: 0 }
+};
+function envParams(id) {
+  const e = ENVS[id] || ENVS.studio, c = h => new THREE.Color(h || 0xffffff);
+  return { amt: e.amt, bgMix: e.bgMix || 0, bounceAmt: e.bounceAmt || 0, skyAmt: e.skyAmt || 0, dK: e.dK || 0, expMul: e.expMul || 1, bncInt: e.bncInt || 0, glRi: e.glRi || 0, glLi: e.glLi || 0,
+    bg: c(e.bg), bgE: c(e.bgE), bounce: c(e.bounce), sky: c(e.sky), glR: c(e.glR), glL: c(e.glL) };
+}
+function cloneEnv(a) { const o = {}; for (const k in a) o[k] = a[k].isColor ? a[k].clone() : a[k]; return o; }
+function lerpEnv(a, b, t) { const o = {}; for (const k in a) o[k] = a[k].isColor ? a[k].clone().lerp(b[k], t) : a[k] + (b[k] - a[k]) * t; return o; }
+let GROUND = 'studio', ENV_CUR = envParams('studio'), etw = null;
+const lumOf = c => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+function envTint(c, tgt, mix) { const k = Math.min(1.3, Math.max(0.05, lumOf(c) / Math.max(0.05, lumOf(tgt)))); c.lerp(tgt.clone().multiplyScalar(k), mix); } // 밝기는 프리셋 그대로, 색조만 환경 쪽으로
+function envOverlay(s) {
+  const e = ENV_CUR; if (!e || e.amt < 0.001) return s;
+  const o = cloneS(s), a = e.amt;
+  envTint(o.bgC, e.bg, e.bgMix * a); envTint(o.bgE, e.bgE, e.bgMix * a); envTint(o.fade, e.bgE, e.bgMix * a);
+  o.ambGnd.lerp(e.bounce, e.bounceAmt * a); o.ambSky.lerp(e.sky, e.skyAmt * a);
+  o.kK = s.kK + e.dK * a; o.exp = s.exp * (1 + (e.expMul - 1) * a);
+  if (e.glRi * a > o.glRi) { o.glR.copy(e.glR); o.glRi = e.glRi * a; }
+  if (e.glLi * a > o.glLi) { o.glL.copy(e.glL); o.glLi = e.glLi * a; }
+  o.bnc = e.bncInt * a; o.bncC = e.bounce.clone();
+  return o;
+}
+// 바닥에서 올라오는 반사광(바운스): 아래쪽에서 비추는 약한 라이트 — 색은 바닥 재질 색
+const bounceL = new THREE.DirectionalLight(0xffffff, 0);
+bounceL.target.position.copy(SUBJ); scene.add(bounceL, bounceL.target);
+
+// ── 절차적 텍스처 (타일링, CC0 불필요: 전부 코드로 생성)
+const GT = {};
+function tNoise(n, g, seed) { const r = mulberry32(seed), lat = new Float32Array(g * g); for (let i = 0; i < lat.length; i++) lat[i] = r();
+  const out = new Float32Array(n * n);
+  for (let y = 0; y < n; y++) { const fy = y / n * g, y0 = Math.floor(fy), ty = fy - y0, sy = ty * ty * (3 - 2 * ty), ya = y0 % g, yb = (y0 + 1) % g;
+    for (let x = 0; x < n; x++) { const fx = x / n * g, x0 = Math.floor(fx), tx = fx - x0, sx = tx * tx * (3 - 2 * tx), xa = x0 % g, xb = (x0 + 1) % g;
+      const a = lat[ya * g + xa] + (lat[ya * g + xb] - lat[ya * g + xa]) * sx, b = lat[yb * g + xa] + (lat[yb * g + xb] - lat[yb * g + xa]) * sx;
+      out[y * n + x] = a + (b - a) * sy; } }
+  return out; }
+function fbm(n, seed, cells, amps) { const out = new Float32Array(n * n); cells.forEach((g, i) => { const t = tNoise(n, g, seed + i * 17); for (let k = 0; k < out.length; k++) out[k] += t[k] * amps[i]; }); return out; }
+function cv(n) { const c = document.createElement('canvas'); c.width = c.height = n; return c; }
+function wrapDraw(n, x, y, r, fn) { for (const dx of [-n, 0, n]) for (const dy of [-n, 0, n]) { const X = x + dx, Y = y + dy; if (X > -r && X < n + r && Y > -r && Y < n + r) fn(X, Y); } }
+function hsl(h, s, l) { return 'hsl(' + h.toFixed(0) + ',' + s.toFixed(0) + '%,' + l.toFixed(1) + '%)'; }
+function modulate(ctx, n, noise, amt, base) { // 이미지에 노이즈 곱하기 (입자감)
+  const im = ctx.getImageData(0, 0, n, n), d = im.data;
+  for (let i = 0; i < n * n; i++) { const m = 1 + (noise[i] - base) * amt; d[i * 4] = Math.min(255, d[i * 4] * m); d[i * 4 + 1] = Math.min(255, d[i * 4 + 1] * m); d[i * 4 + 2] = Math.min(255, d[i * 4 + 2] * m); }
+  ctx.putImageData(im, 0, 0); }
+function texStone(n) {
+  const c = cv(n), g = c.getContext('2d'), b = cv(n), bg = b.getContext('2d'), r = mulberry32(31);
+  g.fillStyle = '#4b4741'; g.fillRect(0, 0, n, n); bg.fillStyle = '#202020'; bg.fillRect(0, 0, n, n);
+  const rows = [150, 108, 142, 112]; let y = 0;
+  rows.forEach((h, ri) => {
+    let x = -Math.floor(r() * 60), cuts = [];
+    while (x < n - 60) { const w = 96 + Math.floor(r() * 110); cuts.push([x, Math.min(w, n - x)]); x += w; }
+    // 마지막 돌이 첫 돌과 이어지도록 폭 보정
+    const first = cuts[0][0]; const last = cuts[cuts.length - 1]; last[1] = (n + first) - last[0];
+    cuts.forEach(([sx, sw]) => {
+      const inset = 4 + r() * 2, hue = 30 + r() * 14, sat = 6 + r() * 9, l = 50 + r() * 15, jit = () => (r() - 0.5) * 7;
+      const path = ctx2 => { ctx2.beginPath(); const x0 = sx + inset, x1 = sx + sw - inset, y0 = y + inset, y1 = y + h - inset, rad = 12 + r() * 6;
+        ctx2.moveTo(x0 + rad, y0 + jit()); ctx2.lineTo(x1 - rad, y0 + jit()); ctx2.quadraticCurveTo(x1 + jit(), y0 + jit(), x1 + jit(), y0 + rad);
+        ctx2.lineTo(x1 + jit(), y1 - rad); ctx2.quadraticCurveTo(x1 + jit(), y1 + jit(), x1 - rad, y1 + jit()); ctx2.lineTo(x0 + rad, y1 + jit());
+        ctx2.quadraticCurveTo(x0 + jit(), y1 + jit(), x0 + jit(), y1 - rad); ctx2.lineTo(x0 + jit(), y0 + rad); ctx2.quadraticCurveTo(x0 + jit(), y0 + jit(), x0 + rad, y0 + jit()); ctx2.closePath(); };
+      for (const dx of [-n, 0, n]) { g.save(); g.translate(dx, 0); path(g); const gr = g.createLinearGradient(sx, y, sx + sw * 0.4, y + h); gr.addColorStop(0, hsl(hue, sat, l + 5)); gr.addColorStop(1, hsl(hue, sat, l - 5)); g.fillStyle = gr; g.fill(); g.restore();
+        bg.save(); bg.translate(dx, 0); path(bg); bg.fillStyle = 'rgb(' + (170 + r() * 50 | 0) + ',' + (170 + r() * 50 | 0) + ',' + (170 + r() * 50 | 0) + ')'; bg.fill(); bg.restore(); }
+    });
+    y += h;
+  });
+  modulate(g, n, fbm(n, 5, [8, 32, 64], [0.5, 0.3, 0.2]), 0.9, 0.5);
+  return { c, b, rep: 3.6, bump: 1.2, rough: 0.88 };
+}
+function texDirt(n) {
+  const c = cv(n), g = c.getContext('2d'), r = mulberry32(77), f = fbm(n, 9, [3, 7, 16, 48], [0.35, 0.3, 0.22, 0.13]);
+  const im = g.createImageData(n, n), d = im.data;
+  for (let i = 0; i < n * n; i++) { const t = f[i]; d[i * 4] = 86 + t * 58; d[i * 4 + 1] = 62 + t * 42; d[i * 4 + 2] = 40 + t * 28; d[i * 4 + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  for (let i = 0; i < 520; i++) { const x = r() * n, y = r() * n, rad = 1 + r() * 3.2, tone = r() < 0.5 ? 150 + r() * 50 : 60 + r() * 25;
+    wrapDraw(n, x, y, rad + 2, (X, Y) => { g.beginPath(); g.ellipse(X, Y, rad, rad * (0.6 + r() * 0.3), r() * 3, 0, 6.3); g.fillStyle = 'rgba(' + tone + ',' + (tone * 0.9) + ',' + (tone * 0.78) + ',0.75)'; g.fill(); }); }
+  for (let i = 0; i < 40; i++) { const x = r() * n, y = r() * n, L = 20 + r() * 40, a = r() * 6.28; // 자국/긁힌 선
+    wrapDraw(n, x, y, L, (X, Y) => { g.strokeStyle = 'rgba(50,34,20,0.22)'; g.lineWidth = 2 + r() * 2; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + Math.cos(a) * L, Y + Math.sin(a) * L); g.stroke(); }); }
+  const b = cv(n), bg = b.getContext('2d'), bi = bg.createImageData(n, n);
+  for (let i = 0; i < n * n; i++) { const v = 60 + f[i] * 190; bi.data[i * 4] = bi.data[i * 4 + 1] = bi.data[i * 4 + 2] = v; bi.data[i * 4 + 3] = 255; } bg.putImageData(bi, 0, 0);
+  return { c, b, rep: 3.2, bump: 1.6, rough: 0.97 };
+}
+function texDeck(n) {
+  const c = cv(n), g = c.getContext('2d'), b = cv(n), bg = b.getContext('2d'), r = mulberry32(53);
+  g.fillStyle = '#2a1b10'; g.fillRect(0, 0, n, n); bg.fillStyle = '#101010'; bg.fillRect(0, 0, n, n);
+  const P = 8, ph = n / P;
+  for (let i = 0; i < P; i++) {
+    const y = i * ph, joints = [r() * n, (r() * n + n / 2) % n].sort((a, b2) => a - b2);
+    const segs = [[0, joints[0]], [joints[0], joints[1]], [joints[1], n]];
+    segs.forEach(([x0, x1]) => {
+      const hue = 26 + r() * 7, l = 36 + r() * 11, s = 38 + r() * 14, gap = 2.5;
+      g.fillStyle = hsl(hue, s, l); g.fillRect(x0 + 1.5, y + gap, x1 - x0 - 3, ph - gap * 2);
+      bg.fillStyle = 'rgb(' + (180 + r() * 40 | 0) + ',' + (180 + r() * 40 | 0) + ',' + (180 + r() * 40 | 0) + ')'; bg.fillRect(x0 + 1.5, y + gap, x1 - x0 - 3, ph - gap * 2);
+      for (let k = 0; k < 26; k++) { const gy = y + gap + r() * (ph - gap * 2), amp = 0.6 + r() * 1.4, ph0 = r() * 6;
+        g.strokeStyle = 'rgba(' + (r() < 0.5 ? '40,22,10' : '210,160,100') + ',' + (0.1 + r() * 0.16).toFixed(2) + ')'; g.lineWidth = 0.7 + r() * 1.2; g.beginPath();
+        for (let x = x0 + 2; x <= x1 - 2; x += 8) { const yy = gy + Math.sin(x / 38 + ph0) * amp; if (x === x0 + 2) g.moveTo(x, yy); else g.lineTo(x, yy); } g.stroke(); }
+      if (r() < 0.35) { const kx = x0 + (x1 - x0) * (0.2 + r() * 0.6), ky = y + ph / 2 + (r() - 0.5) * 12; for (let q = 3; q > 0; q--) { g.beginPath(); g.ellipse(kx, ky, q * 5, q * 3, 0, 0, 6.3); g.strokeStyle = 'rgba(40,22,10,' + (0.18 + q * 0.06) + ')'; g.lineWidth = 1.4; g.stroke(); } }
+      g.fillStyle = 'rgba(30,20,12,0.7)'; [x0 + 8, x1 - 8].forEach(nx => { [y + ph * 0.3, y + ph * 0.7].forEach(ny => { g.beginPath(); g.arc(nx, ny, 1.6, 0, 6.3); g.fill(); }); });
+    });
+  }
+  modulate(g, n, fbm(n, 12, [4, 16, 64], [0.4, 0.35, 0.25]), 0.45, 0.5);
+  return { c, b, rep: 3.4, bump: 1.0, rough: 0.62 };
+}
+function texGrass(n) {
+  const c = cv(n), g = c.getContext('2d'), r = mulberry32(99), f = fbm(n, 21, [3, 9, 24, 64], [0.35, 0.3, 0.2, 0.15]);
+  const im = g.createImageData(n, n), d = im.data;
+  for (let i = 0; i < n * n; i++) { const t = f[i]; d[i * 4] = 40 + t * 40; d[i * 4 + 1] = 70 + t * 62; d[i * 4 + 2] = 28 + t * 26; d[i * 4 + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  for (let i = 0; i < 9; i++) { const x = r() * n, y = r() * n, R = 24 + r() * 46; // 맨흙이 드러난 자국
+    wrapDraw(n, x, y, R, (X, Y) => { const gr = g.createRadialGradient(X, Y, 0, X, Y, R); gr.addColorStop(0, 'rgba(96,70,44,0.5)'); gr.addColorStop(1, 'rgba(96,70,44,0)'); g.fillStyle = gr; g.fillRect(X - R, Y - R, R * 2, R * 2); }); }
+  const pal = ['#3d6a24', '#4f8230', '#6b9a3a', '#86ab45', '#2f5520', '#9bb450', '#5c8a2e'];
+  for (let i = 0; i < 11000; i++) { const x = r() * n, y = r() * n, L = 7 + r() * 14, a = -Math.PI / 2 + (r() - 0.5) * 1.3, bend = (r() - 0.5) * 5;
+    wrapDraw(n, x, y, L, (X, Y) => { g.strokeStyle = pal[(r() * pal.length) | 0]; g.globalAlpha = 0.5 + r() * 0.4; g.lineWidth = 0.8 + r() * 0.9; g.beginPath(); g.moveTo(X, Y); g.quadraticCurveTo(X + Math.cos(a) * L * 0.5 + bend, Y + Math.sin(a) * L * 0.5, X + Math.cos(a) * L, Y + Math.sin(a) * L); g.stroke(); }); }
+  g.globalAlpha = 1;
+  for (let i = 0; i < 70; i++) { const x = r() * n, y = r() * n; // 잡초(클로버 잎 뭉치) + 작은 들꽃
+    wrapDraw(n, x, y, 14, (X, Y) => { for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(X + (r() - 0.5) * 10, Y + (r() - 0.5) * 10, 3 + r() * 2.5, 2.2 + r() * 1.5, r() * 3, 0, 6.3); g.fillStyle = 'rgba(' + (95 + r() * 30 | 0) + ',' + (150 + r() * 40 | 0) + ',60,0.9)'; g.fill(); } if (r() < 0.45) { g.beginPath(); g.arc(X, Y, 1.5, 0, 6.3); g.fillStyle = r() < 0.6 ? '#f4e9a8' : '#ffffff'; g.fill(); } }); }
+  const b = cv(n), bg = b.getContext('2d'), bi = bg.createImageData(n, n);
+  for (let i = 0; i < n * n; i++) { const v = 90 + f[i] * 150; bi.data[i * 4] = bi.data[i * 4 + 1] = bi.data[i * 4 + 2] = v; bi.data[i * 4 + 3] = 255; } bg.putImageData(bi, 0, 0);
+  return { c, b, rep: 3.0, bump: 2.2, rough: 1.0 };
+}
+function groundTex(id) {
+  if (GT[id]) return GT[id];
+  const N = 512, src = { stone: texStone, dirt: texDirt, deck: texDeck, grass: texGrass }[id](N);
+  const mk = (cnv, srgb) => { const t = new THREE.CanvasTexture(cnv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(src.rep * 2, src.rep * 2); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  return (GT[id] = { map: mk(src.c, true), bump: mk(src.b, false), bumpScale: src.bump, rough: src.rough });
+}
+// 큰 바닥 디스크(텍스처) — 스튜디오 모드에선 숨기고 원래 반사 바닥/단상을 쓴다
+const groundDisc = new THREE.Mesh(new THREE.CircleGeometry(7, 96), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0 }));
+groundDisc.rotation.x = -Math.PI / 2; groundDisc.position.y = -0.003; groundDisc.visible = false; groundDisc.receiveShadow = true;
+groundDisc.material.userData.envBase = 0.35; scene.add(groundDisc); registerEnvMat(groundDisc.material);
+function fadeTextureGround() { // 텍스처가 보이도록 중앙은 투명, 가장자리만 배경으로 녹아듦
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.3, 'rgba(255,255,255,0)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.32)'); gr.addColorStop(0.85, 'rgba(255,255,255,0.86)'); gr.addColorStop(1, 'rgba(255,255,255,1)');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512); return new THREE.CanvasTexture(c);
+}
+const FADE_STUDIO = fade.material.map, FADE_GROUND = fadeTextureGround();
+function applyGroundVisual(id) {
+  const on = id !== 'studio';
+  podium.visible = !on; floor.visible = !on; groundDisc.visible = on;
+  fade.material.map = on ? FADE_GROUND : FADE_STUDIO; fade.material.needsUpdate = true;
+  if (on) { const t = groundTex(id), m = groundDisc.material; m.map = t.map; m.bumpMap = t.bump; m.bumpScale = t.bumpScale; m.roughness = t.rough; m.needsUpdate = true; }
+}
+// 바닥 변경: 시각 + 환경광(0.5초 전환) + 소리 재질. nosave=true면 저장 안 함(?ground= 파라미터)
+function setGround(id, opt) {
+  opt = opt || {}; if (!SURF[id]) return;
+  GROUND = id; SND.surf = id;
+  if (!opt.nosave) { SAVED_SURF = id; saveSnd(); }
+  applyGroundVisual(id);
+  const to = envParams(id), from = cloneEnv(ENV_CUR);
+  if (from.amt < 0.001) { ['bg', 'bgE', 'bounce', 'sky', 'glR', 'glL'].forEach(k => from[k].copy(to[k])); ['bgMix', 'bounceAmt', 'skyAmt', 'dK', 'expMul', 'bncInt', 'glRi', 'glLi'].forEach(k => { from[k] = to[k]; }); }
+  if (to.amt < 0.001) { ['bg', 'bgE', 'bounce', 'sky', 'glR', 'glL'].forEach(k => to[k].copy(from[k])); ['bgMix', 'bounceAmt', 'skyAmt', 'dK', 'expMul', 'bncInt', 'glRi', 'glLi'].forEach(k => { to[k] = from[k]; }); }
+  if (REDUCED || opt.instant || !live) { ENV_CUR = to; etw = null; if (live) applyState(live); }
+  else etw = { from, to, t0: performance.now(), ms: 500 };
+  retuneAudio();
+  if (typeof syncSndUI === 'function' && typeof sndBtn !== 'undefined') syncSndUI();
+  if (typeof syncUI === 'function' && st) syncUI();
 }
 
 // ── UI: 로스터
@@ -1048,6 +1577,7 @@ function showCard(entry, state, extra = {}) {
     $('mClip').textContent = extra.stats.clip;
     $('mDur').textContent = extra.stats.dur ? extra.stats.dur.toFixed(2) + 's' : '—';
     $('mTri').textContent = extra.stats.tris.toLocaleString('ko-KR');
+    $('mShoe').textContent = shoeLabel(entry);
   }
   // 빈 상태
   const empty = $('empty');
@@ -1075,6 +1605,7 @@ function clearStageModel() {
 async function selectCharacter(entry) {
   currentEntry = entry;
   setRosterActive(entry);
+  syncSndUI();
   const token = ++loadToken;
   if (!entry.file) {
     clearStageModel();
@@ -1092,6 +1623,7 @@ async function selectCharacter(entry) {
     if (item.action) { item.action.paused = !playing; item.mixer.timeScale = speed; }
     setControlsEnabled(true);
     showCard(entry, 'ready', { stats: item.stats });
+    fsReset(); if (typeof syncSndUI === 'function') syncSndUI();
     $('progState').textContent = playing ? '걷기 재생 중' : '일시정지';
   } catch (err) {
     if (token !== loadToken) return;
@@ -1257,7 +1789,7 @@ function syncUI() {
   const sum = '키 ' + Math.round(s.kAz) + '° · 고도 ' + Math.round(s.kEl) + '° · ' + (Math.round(s.kK / 50) * 50) + 'K · 키:필 ' + fmtRatio(s.fRatio) + ' (' + stops.toFixed(1) + '스톱)';
   const d = $('lsDesc');
   d.textContent = curId === 'custom' ? '수동으로 조절한 조명이에요. 기반 프리셋: ' + PRESET_BY_ID[baseId].name : p.desc;
-  const em = document.createElement('em'); em.textContent = sum; d.appendChild(em);
+  const em = document.createElement('em'); em.textContent = sum + (GROUND !== 'studio' ? ' · 환경 ' + SURF[GROUND].emoji + SURF[GROUND].name + ' 보정' : ''); d.appendChild(em);
   setRange('sAz', Math.round(s.kAz) % 360); $('vAz').textContent = Math.round(s.kAz) + '°';
   setRange('sEl', Math.round(s.kEl)); $('vEl').textContent = Math.round(s.kEl) + '°';
   setRange('sInt', Math.round(s.kInt / 2.4 * 100)); $('vInt').textContent = Math.round(s.kInt / 2.4 * 100) + '%';
@@ -1339,7 +1871,8 @@ function setSheet(open) {
   sheetOpen = open;
   sheet.dataset.open = String(open); sheet.inert = !open;
   lightBtn.classList.toggle('on', open); lightBtn.setAttribute('aria-expanded', String(open));
-  document.body.classList.toggle('ls-open', open);
+  if (open && sndOpen) setSnd(false);
+  document.body.classList.toggle('ls-open', open || sndOpen);
   if (open) drawDiag();
   requestAnimationFrame(refit);
 }
@@ -1356,12 +1889,13 @@ addEventListener('keydown', function (e) {
 // 시트가 열리면(모바일) 3D 화면을 위로 올리고 살짝 줄여 캐릭터 전신이 가려지지 않게 함
 let viewZ = 1, viewS = 0, tZ = 1, tS = 0;
 function refit() {
-  if (!sheetOpen || !mobileLayout()) { tZ = 1; tS = 0; return; }
+  if (!(sheetOpen || sndOpen) || !mobileLayout()) { tZ = 1; tS = 0; return; }
+  const shEl = sndOpen ? sndSheet : sheet;
   const H = innerHeight, W = innerWidth;
   const tc = camera.clone(); tc.zoom = 1; tc.clearViewOffset(); tc.aspect = W / H; tc.updateProjectionMatrix(); tc.updateMatrixWorld(true);
   const pr = function (y) { const v = new THREE.Vector3(0, y, 0).project(tc); return (1 - v.y) / 2 * H; };
   const yH = pr(1.95), yF = pr(0.0);
-  const A = 72, B = sheet.offsetTop - 10;
+  const A = 72, B = shEl.offsetTop - 10;
   if (B - A < 120) { tZ = 1; tS = 0; return; }
   const z = Math.max(0.4, Math.min(1, (B - A) / (yF - yH) * 0.97));
   const cy = H / 2, yc = (yH + yF) / 2;
@@ -1380,7 +1914,8 @@ function viewTick() {
   const now = performance.now(), dtv = Math.min(0.25, (now - lastVT) / 1000); lastVT = now;
   const k = REDUCED ? 1 : 1 - Math.exp(-dtv * 9); viewZ += (tZ - viewZ) * k; viewS += (tS - viewS) * k; applyView();
 }
-new ResizeObserver(function () { if (sheetOpen) refit(); }).observe(sheet);
+const roSheet = new ResizeObserver(function () { if (sheetOpen || sndOpen) refit(); }); roSheet.observe(sheet);
+setTimeout(() => roSheet.observe(sndSheet), 0);
 makeSeg($('lsTabs'), '[aria-selected="true"]');
 matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
   if (curId !== 'custom' && PRESET_BY_ID[curId].tone === 'auto') selectPreset(curId, { silent: true, nosave: true });
@@ -1399,6 +1934,73 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(pref
   else { selectPreset('default', { instant: true, silent: true, nosave: true }); }
 })();
 
+
+// ═══════════════ 발소리 UI (스피커 버튼 · 패널) ═══════════════
+const sndBtn = $('sndBtn'), sndSheet = $('soundSheet'), surfsEl = $('surfs');
+let sndOpen = false;
+const ICON_SPK_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 8.8H3.5v6.4h3L11 19V5z" fill="currentColor"/><path d="M15.2 9a4.2 4.2 0 0 1 0 6"/><path d="M18.2 6.2a8.2 8.2 0 0 1 0 11.6"/></svg>';
+const ICON_SPK_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 8.8H3.5v6.4h3L11 19V5z" fill="currentColor"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>';
+Object.keys(SURF).forEach(id => {
+  const S = SURF[id], b = document.createElement('button');
+  b.className = 'chip-p glass-sm'; b.dataset.id = id; b.setAttribute('role', 'option');
+  b.innerHTML = '<span class="sw em"></span><span class="tx"><b></b><i></i></span>';
+  b.querySelector('.sw').textContent = S.emoji; b.querySelector('b').textContent = S.name; b.querySelector('i').textContent = S.sub;
+  b.addEventListener('click', () => { setGround(id); if (SND.on) previewSteps(); });
+  surfsEl.appendChild(b);
+});
+function shoeLabel(entry) { const s = entry && entry.shoe && SHOES[entry.shoe]; return s ? s.emoji + ' ' + s.name : '—'; }
+function setRangeP(id, v) { const el = $(id); el.value = v; el.style.setProperty('--p', ((v - (+el.min)) / ((+el.max) - (+el.min)) * 100).toFixed(1) + '%'); }
+function syncSndUI() {
+  const e = currentEntry, s = e && e.shoe && SHOES[e.shoe];
+  sndBtn.classList.toggle('on', SND.on); sndBtn.setAttribute('aria-pressed', String(SND.on));
+  sndBtn.innerHTML = SND.on ? ICON_SPK_ON : ICON_SPK_OFF;
+  sndBtn.setAttribute('aria-label', SND.on ? '발소리 켜짐 (설정 열기)' : '발소리 꺼짐 (켜기)');
+  $('tSnd').setAttribute('aria-checked', String(SND.on));
+  setRangeP('sVol', Math.round(SND.vol * 100)); $('vVol').textContent = Math.round(SND.vol * 100) + '%';
+  surfsEl.querySelectorAll('.chip-p').forEach(b => { const on = b.dataset.id === SND.surf; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  $('snCur').textContent = s ? s.name : '신발 정보 없음'; $('snEmo').textContent = s ? s.emoji : '👣';
+  $('snEm').textContent = s ? s.emoji : '👣'; $('snName').textContent = s ? s.name : (e && e.file ? '신발 정보 없음' : '캐릭터를 골라주세요');
+  $('snDesc').textContent = s ? s.desc : '이 캐릭터는 아직 신발 프로파일이 없어요.';
+  const c = current && current.entry === e && current.contacts && current.contacts.list;
+  $('snInfo').textContent = c && c.length ? '접지 감지 · ' + c.map(x => (x.side === 'L' ? '왼발 ' : '오른발 ') + x.t.toFixed(2) + 's').join(' · ') : '걷기 클립에서 발 접지를 찾지 못했어요.';
+}
+function sndFlash() { sndBtn.classList.add('tick'); setTimeout(() => sndBtn.classList.remove('tick'), 130); }
+function previewSteps() { // 설정 확인용 두 걸음 (켜짐 여부와 무관하게 사용자가 누를 때만)
+  if (!unlockAudio()) { toast('이 브라우저는 소리를 지원하지 않아요'); return; }
+  const shoe = (currentEntry && currentEntry.shoe) || 'sneaker';
+  const go = () => { const t = ac.currentTime + 0.03; synthStep(ac, sbus, shoe, SND.surf, t, 'L', stepRnd); synthStep(ac, sbus, shoe, SND.surf, t + 0.5, 'R', stepRnd); };
+  if (ac.state === 'running') go(); else ac.resume().then(go);
+}
+function setSnd(open) {
+  if (open && sheetOpen) setSheet(false);
+  sndOpen = open; sndSheet.dataset.open = String(open); sndSheet.inert = !open;
+  sndBtn.setAttribute('aria-expanded', String(open));
+  document.body.classList.toggle('ls-open', open || sheetOpen);
+  if (open) syncSndUI();
+  requestAnimationFrame(refit);
+}
+function setSndOn(on, silent) {
+  SND.on = on; saveSnd();
+  if (on) { unlockAudio(); if (!silent) toast('발소리 켜짐 · ' + shoeLabel(currentEntry)); }
+  else if (!silent) toast('발소리 꺼짐');
+  syncSndUI();
+}
+sndBtn.addEventListener('click', () => { if (!SND.on) setSndOn(true, true); setSnd(!sndOpen); });
+$('tSnd').addEventListener('click', () => setSndOn(!SND.on));
+$('snClose').addEventListener('click', () => setSnd(false));
+$('snTest').addEventListener('click', previewSteps);
+$('sVol').addEventListener('input', e => { SND.vol = +e.target.value / 100; saveSnd(); retuneAudio(); syncSndUI(); });
+$('sVol').addEventListener('change', () => { if (SND.on) previewSteps(); });
+addEventListener('keydown', e => {
+  if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey) return;
+  if (e.key === 's' || e.key === 'S') { if (!SND.on) setSndOn(true, true); setSnd(!sndOpen); }
+  if (e.key === 'm' || e.key === 'M') setSndOn(!SND.on);
+  if (e.key === 'Escape' && sndOpen) setSnd(false);
+});
+syncSndUI();
+(function () { let g = null; try { g = new URLSearchParams(location.search).get('ground'); } catch (e) { /* 무시 */ }
+  if (g && SURF[g]) setGround(g, { instant: true, nosave: true }); else setGround(SND.surf, { instant: true, nosave: true }); })();
+
 // ── 시작
 selectCharacter(ROSTER.find(e => e.file) || ROSTER[0]);
 
@@ -1414,13 +2016,14 @@ renderer.setAnimationLoop(() => {
   }
   lightTick();
   viewTick();
+  if (current) footTick(current, dt);
   controls.update();
   if (sheetOpen) updateDiagCam();
   renderer.render(scene, camera);
 });
 
 // 디버그/테스트용
-window.__p3d = { viewInfo: () => ({ viewZ, viewS, tZ, tS, top: sheet.offsetTop }), PRESETS, selectPreset, setSheet, get light() { return live; }, ROSTER, get current() { return current; }, selectCharacter };
+window.__p3d = { gr: { setGround, get id() { return GROUND; }, get env() { return ENV_CUR; }, get etw() { return etw; }, groundDisc, fade, floor, podium, bounceL, hemi, key, renderer, scene, get live() { return live; }, get st() { return st; }, get curId() { return curId; }, selectPreset, manual, PRESETS, get ls() { return (() => { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } })(); } }, fs: { FS, SHOES, SURF, SND, advance: footAdvance, reset: fsReset, render: renderWavB64, detect: (it) => it.contacts, get ac() { return ac; }, unlock: unlockAudio, synthStep, makeBus, mulberry32 }, viewInfo: () => ({ viewZ, viewS, tZ, tS, top: sheet.offsetTop }), PRESETS, selectPreset, setSheet, get light() { return live; }, ROSTER, get current() { return current; }, selectCharacter };
 </script>
 </body>
 </html>
