@@ -436,6 +436,63 @@ body.ls-open #hint{opacity:0}
 #motions .chip-p .sw.em{font-size:15px;line-height:1}
 #motions .chip-p b{font-size:11.5px;white-space:nowrap}
 @media (max-width:420px){ #motionBar .gl{display:none} #motions .chip-p{padding:4px 2px;gap:3px} #motions .chip-p b{font-size:11px} }
+
+/* ── 대상 선택 (좌측 상단, Liquid Glass) */
+.tgt{position:fixed;z-index:14;left:calc(var(--sal) + 12px);top:calc(var(--sat) + 76px);width:176px;font-family:inherit}
+.tgt-btn{width:100%;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 10px;border-radius:20px;text-align:left;color:var(--ink);cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.22) 45%,rgba(255,255,255,.34)),rgba(255,250,242,.42);
+  -webkit-backdrop-filter:blur(26px) saturate(1.9) brightness(1.05);backdrop-filter:blur(26px) saturate(1.9) brightness(1.05);
+  border:1px solid rgba(255,255,255,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.28),inset 1px 0 0 rgba(255,255,255,.35),0 10px 30px rgba(60,40,20,.16),0 2px 6px rgba(60,40,20,.10);
+  transition:transform .18s cubic-bezier(.2,.9,.3,1.3),box-shadow .2s}
+.tgt-btn:active{transform:scale(.965)}
+.tgt-btn:focus-visible{outline:2px solid #c9962e;outline-offset:2px}
+.tgt-dot{width:26px;height:26px;flex:none;border-radius:50%;background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.7),rgba(255,255,255,0) 55%),var(--c,#c9962e);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 6px rgba(60,40,20,.22)}
+.tgt-tx{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.tgt-tx b{font-size:12.5px;font-weight:800;line-height:1.15;white-space:nowrap}
+.tgt-tx i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--dim);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgt-ch{width:16px;height:16px;flex:none;opacity:.7;transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
+.tgt-btn[aria-expanded="true"] .tgt-ch{transform:rotate(180deg)}
+.tgt-menu{position:absolute;left:0;right:0;top:calc(100% + 8px);padding:6px;border-radius:22px;transform-origin:50% 0;
+  background:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.26) 40%,rgba(255,255,255,.38)),rgba(255,250,242,.5);
+  -webkit-backdrop-filter:blur(30px) saturate(1.9) brightness(1.05);backdrop-filter:blur(30px) saturate(1.9) brightness(1.05);
+  border:1px solid rgba(255,255,255,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25),0 18px 44px rgba(60,40,20,.22),0 3px 8px rgba(60,40,20,.10);
+  opacity:0;visibility:hidden;transform:translateY(-10px) scale(.94);transition:opacity .22s ease,transform .34s cubic-bezier(.2,.9,.3,1.25),visibility 0s linear .34s}
+.tgt-menu[data-open="true"]{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .34s cubic-bezier(.2,.9,.3,1.25),visibility 0s}
+.tgt-menu #roster{display:flex;flex-direction:column;gap:2px;padding:0;border-radius:0;background:none;box-shadow:none}
+.tgt-menu .slot{flex-direction:row;justify-content:flex-start;gap:10px;padding:7px 10px 7px 8px;border-radius:16px;width:100%;text-align:left;
+  opacity:0;transform:translateY(-12px) scale(.96);transition:opacity .24s ease,transform .36s cubic-bezier(.2,.9,.3,1.3),background .15s}
+.tgt-menu[data-open="true"] .slot{opacity:1;transform:none}
+.tgt-menu[data-open="true"] .slot:nth-child(1){transition-delay:.02s}
+.tgt-menu[data-open="true"] .slot:nth-child(2){transition-delay:.06s}
+.tgt-menu[data-open="true"] .slot:nth-child(3){transition-delay:.10s}
+.tgt-menu[data-open="true"] .slot:nth-child(4){transition-delay:.14s}
+.tgt-menu[data-open="true"] .slot:nth-child(5){transition-delay:.18s}
+.tgt-menu .slot .tx{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.tgt-menu .slot:hover{background:rgba(255,255,255,.38)}
+.tgt-menu .slot[aria-selected="true"]{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,250,240,.6));box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(80,60,30,.12)}
+.tgt-menu .slot.soon{cursor:default}
+.tgt-menu .slot.soon{opacity:0}
+.tgt-menu[data-open="true"] .slot.soon{opacity:.55}
+.tgt-menu .slot:focus-visible{outline:2px solid #c9962e;outline-offset:-2px}
+:root[data-tone="dark"] .tgt-btn,:root[data-tone="dark"] .tgt-menu{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.06) 45%,rgba(255,255,255,.12)),rgba(28,22,38,.52);border-color:rgba(255,255,255,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.08),0 12px 34px rgba(0,0,0,.38)}
+:root[data-tone="dark"] .tgt-menu .slot:hover{background:rgba(255,255,255,.10)}
+:root[data-tone="dark"] .tgt-menu .slot[aria-selected="true"]{background:linear-gradient(180deg,#f6d993,#d3a24c);box-shadow:inset 0 1px 0 rgba(255,246,220,.9),0 2px 8px rgba(0,0,0,.3)}
+:root[data-tone="dark"] .tgt-menu .slot[aria-selected="true"] .nm,:root[data-tone="dark"] .tgt-menu .slot[aria-selected="true"] .st{color:#2b1d0c}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  .tgt-btn,.tgt-menu{background:rgba(255,250,242,.96)}
+  :root[data-tone="dark"] .tgt-btn,:root[data-tone="dark"] .tgt-menu{background:rgba(30,24,40,.96)}
+}
+@media (prefers-reduced-motion: reduce){.tgt-menu,.tgt-menu .slot,.tgt-ch,.tgt-btn{transition-duration:.01s!important;transition-delay:0s!important}}
+@media (max-width:899px){
+  .tgt{top:calc(var(--sat) + 68px);left:calc(var(--sal) + 10px);width:158px}
+  .tgt-btn{padding:7px 10px 7px 9px;border-radius:18px}
+  .tgt-dot{width:22px;height:22px}
+}
+@media (min-width:900px){ #card{left:auto; right:calc(var(--sar) + 16px)} }
+#dock{gap:6px}
 </style>
 <script type="importmap">
 { "imports": {
@@ -497,13 +554,22 @@ body.ls-open #hint{opacity:0}
 
 <div id="hint">드래그로 회전 · 스크롤/핀치로 확대 · 숫자키 1–5로 크루 선택</div>
 
+<div id="target" class="tgt">
+  <button type="button" class="tgt-btn" id="tgtBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="tgtMenu" aria-label="대상 선택">
+    <span class="tgt-dot" id="tgtDot" aria-hidden="true"></span>
+    <span class="tgt-tx"><b>대상 선택</b><i id="tgtCur">PHIN</i></span>
+    <svg class="tgt-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <div class="tgt-menu" id="tgtMenu" data-open="false" aria-hidden="true">
+    <div id="roster" role="listbox" aria-label="대상 선택"></div>
+  </div>
+</div>
 <div class="glass-sm" id="toast" role="status" aria-live="polite"></div>
 
 <div class="panel" id="dock">
   <div id="groundBar"><span class="gl" aria-hidden="true">지형</span><div id="surfs" role="listbox" aria-label="지형(바닥)"></div></div>
   <div id="motionBar"><span class="gl" aria-hidden="true">동작</span><div id="motions" role="listbox" aria-label="동작"></div></div>
   <div class="dock-main">
-  <div id="roster" role="tablist" aria-label="PHINDOL CREW 선택"></div>
   <div id="bar" aria-label="재생 컨트롤">
     <button class="ctl glass-sm" id="playBtn" aria-label="일시정지" title="재생/일시정지 (Space)" disabled></button>
     <div id="speeds" class="disabled" role="tablist" aria-label="재생 속도">
@@ -1694,7 +1760,7 @@ const rosterEl = $('roster');
 ROSTER.forEach((entry, i) => {
   const b = document.createElement('button');
   b.className = 'slot ' + (entry.file ? 'ready' : 'soon');
-  b.setAttribute('role', 'tab');
+  b.setAttribute('role', 'option');
   b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
   b.style.setProperty('--c', entry.color);
   b.dataset.id = entry.id;
@@ -1767,6 +1833,7 @@ function showCard(entry, state, extra = {}) {
   $('loader').classList.toggle('show', state === 'loading');
 }
 function setRosterActive(entry) {
+  $('tgtCur').textContent = entry.id + (entry.role ? ' · ' + entry.role : ''); $('tgtDot').style.setProperty('--c', entry.color);
   rosterEl.querySelectorAll('.slot').forEach(b => b.setAttribute('aria-selected', b.dataset.id === entry.id ? 'true' : 'false'));
 }
 
@@ -2325,6 +2392,31 @@ Object.keys(MOTIONS).forEach(id => {
 function syncMotionUI() { motionsEl.querySelectorAll('.chip-p').forEach(b => { const on = b.dataset.id === MOTION; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }); }
 syncMotionUI();
 
+
+// ── 대상 선택 드롭다운
+const tgtBtn = $('tgtBtn'), tgtMenu = $('tgtMenu');
+let tgtOpen = false;
+function setTarget(open) {
+  tgtOpen = open; tgtMenu.dataset.open = String(open); tgtMenu.setAttribute('aria-hidden', String(!open));
+  tgtBtn.setAttribute('aria-expanded', String(open));
+  rosterEl.querySelectorAll('.slot').forEach(b => { b.tabIndex = open ? 0 : -1; });
+  if (open) { const a = rosterEl.querySelector('.slot[aria-selected="true"]'); if (a && matchMedia('(pointer:fine)').matches) a.focus({ preventScroll: true }); }
+}
+rosterEl.querySelectorAll('.slot').forEach(b => { b.tabIndex = -1; });
+tgtBtn.addEventListener('click', () => setTarget(!tgtOpen));
+rosterEl.addEventListener('click', e => { const b = e.target.closest('.slot'); if (b) { setTarget(false); tgtBtn.focus({ preventScroll: true }); } });
+document.addEventListener('pointerdown', e => { if (tgtOpen && !e.target.closest('#target')) setTarget(false); }, true);
+addEventListener('keydown', e => {
+  if (!tgtOpen) { if (e.key === 'ArrowDown' && document.activeElement === tgtBtn) { e.preventDefault(); setTarget(true); } return; }
+  if (e.key === 'Escape') { setTarget(false); tgtBtn.focus({ preventScroll: true }); e.stopPropagation(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const items = [...rosterEl.querySelectorAll('.slot')], i = items.indexOf(document.activeElement);
+    const n = e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+    items[i < 0 ? 0 : n].focus({ preventScroll: true });
+  }
+});
+
 // ── 시작
 selectCharacter(ROSTER.find(e => e.file) || ROSTER[0]);
 
@@ -2348,7 +2440,7 @@ renderer.setAnimationLoop(() => {
 });
 
 // 디버그/테스트용
-window.__p3d = { mo: { setMotion, get id() { return MOTION; }, MOTIONS, snapPose, boneMap }, gr: { camera, controls, PBR_MATS, loadPBR, DECO, GRASS_UNI, setGround, get id() { return GROUND; }, get env() { return ENV_CUR; }, get etw() { return etw; }, get ltw() { return tw; }, groundDisc, fade, floor, podium, bounceL, hemi, key, renderer, scene, get live() { return live; }, get st() { return st; }, get curId() { return curId; }, selectPreset, manual, PRESETS, get ls() { return (() => { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } })(); } }, fs: { FS, SHOES, SURF, SND, advance: footAdvance, reset: fsReset, render: renderWavB64, detect: (it) => it.contacts, get ac() { return ac; }, unlock: unlockAudio, synthStep, makeBus, mulberry32 }, viewInfo: () => ({ viewZ, viewS, tZ, tS, top: sheet.offsetTop }), PRESETS, selectPreset, setSheet, get light() { return live; }, ROSTER, get current() { return current; }, selectCharacter };
+window.__p3d = { tg: { setTarget, get open() { return tgtOpen; } }, mo: { setMotion, get id() { return MOTION; }, MOTIONS, snapPose, boneMap }, gr: { camera, controls, PBR_MATS, loadPBR, DECO, GRASS_UNI, setGround, get id() { return GROUND; }, get env() { return ENV_CUR; }, get etw() { return etw; }, get ltw() { return tw; }, groundDisc, fade, floor, podium, bounceL, hemi, key, renderer, scene, get live() { return live; }, get st() { return st; }, get curId() { return curId; }, selectPreset, manual, PRESETS, get ls() { return (() => { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } })(); } }, fs: { FS, SHOES, SURF, SND, advance: footAdvance, reset: fsReset, render: renderWavB64, detect: (it) => it.contacts, get ac() { return ac; }, unlock: unlockAudio, synthStep, makeBus, mulberry32 }, viewInfo: () => ({ viewZ, viewS, tZ, tS, top: sheet.offsetTop }), PRESETS, selectPreset, setSheet, get light() { return live; }, ROSTER, get current() { return current; }, selectCharacter };
 </script>
 </body>
 </html>
