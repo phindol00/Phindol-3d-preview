@@ -798,7 +798,7 @@ const ROSTER = [
   { id: 'MIMIC_R2', name: 'MIMIC', revision: 'R2', label: 'MIMIC R2 (밈봇)',   role: '밈봇',   color: '#e56aa0', file: 'models/opt/MIMIC-R2.glb', src: 'models/dot-revision/MIMIC-R2.glb', shoe: 'boots' },
   { id: 'NEX_R1', name: 'NEX', revision: 'R1', label: 'NEX R1 (테크봇)', role: '테크봇', color: '#547bc4', file: 'models/opt/NEX-R1.glb', src: 'models/dot-revision/NEX-R1.glb', shoe: 'sneaker' },
   { id: 'PULSE_R3', name: 'PULSE', revision: 'R3', label: 'PULSE R3 (엑서봇)', role: '엑서봇', color: '#606777', file: 'models/opt/PULSE-R3.glb', src: 'models/dot-revision/PULSE-R3.glb', shoe: 'sneaker', preserveCameraGrip: true },
-  { id: 'POME_CART', name: '포메 카트', label: '포메 카트', role: '카트', color: '#b39470', file: 'models/opt/POME-CART.glb', src: 'models/dot-revision/POME-CART.glb', rollClip: 'Cart_Roll_to_Stop' },
+  { id: 'POME_CART', name: '포메 카트', label: '포메 카트', role: '카트', color: '#b39470', file: 'models/opt/POME-CART-360.glb', src: 'models/dot-revision/POME-CART-360.glb', rollClip: 'Cart_Circle_360', circleView: true },
 ];
 // 선택 캐릭터 저장/복원 (?char=ID). 없는 ID(삭제된 원본 PHIN·SAVOR 등)는 PHIN_R1 로 폴백
 const CHAR_KEY = 'phindol3d.char.v1', DEFAULT_CHAR = 'PHIN_R1';
@@ -1993,6 +1993,7 @@ function setRosterActive(entry) {
 
 function clearStageModel() {
   if (current) { scene.remove(current.group); current = null; }
+  stage.visible = true;
 }
 
 async function selectCharacter(entry) {
@@ -2011,8 +2012,11 @@ async function selectCharacter(entry) {
   try {
     const item = await loadCharacter(entry, p => { $('loaderText').textContent = displayName(entry) + ' 불러오는 중… ' + Math.round(p * 100) + '%'; });
     if (token !== loadToken) return;
+    const framingChanged = Boolean(current?.entry.circleView) !== Boolean(entry.circleView);
     clearStageModel();
     current = item;
+    stage.visible = !entry.circleView; // keep the full circle on the continuous floor, off the raised actor podium.
+    if (framingChanged) resetView();
     scene.add(item.group);
     if (item.action) {
       item.mixer.timeScale = speed;
@@ -2060,9 +2064,39 @@ spinBtn.addEventListener('click', () => {
   spinBtn.classList.toggle('on', controls.autoRotate);
   spinBtn.setAttribute('aria-pressed', String(controls.autoRotate));
 });
+// Conservative normalized swept envelope of POME's authored circle, including the handle.
+function circleEnvelope(visit) {
+  for (const y of [0, 1.74]) for (let i = 0; i < 32; i++) {
+    const a = i / 32 * Math.PI * 2;
+    visit(new THREE.Vector3(2.24 * Math.cos(a), y, 2.24 * Math.sin(a)));
+  }
+}
+function circleHome(aspect, fov) {
+  const target = new THREE.Vector3(0, 0.87, 0);
+  const dir = new THREE.Vector3(-0.46, 0.59, 0.66).normalize();
+  const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
+  const up = new THREE.Vector3().crossVectors(dir, right);
+  const tanV = Math.tan(THREE.MathUtils.degToRad(fov / 2));
+  const tanH = tanV * aspect;
+  let dist = 0;
+  circleEnvelope(p => {
+    p.sub(target);
+    const depth = p.dot(dir);
+    dist = Math.max(dist, depth + Math.abs(p.dot(right)) / (.89 * tanH), depth + Math.abs(p.dot(up)) / (.60 * tanV));
+  });
+  return { target, position: target.clone().addScaledVector(dir, dist) };
+}
 function resetView() {
-  TARGET_HOME.set(0, homeTargetY(), 0);
-  CAM_HOME.set(0, homeTargetY() + 0.42, homeDistance());
+  if (current?.entry.circleView) {
+    const home = circleHome(camera.aspect, camera.fov);
+    TARGET_HOME.copy(home.target);
+    CAM_HOME.copy(home.position);
+    controls.maxDistance = Math.max(24, CAM_HOME.distanceTo(TARGET_HOME) * 1.25);
+  } else {
+    controls.maxDistance = 12;
+    TARGET_HOME.set(0, homeTargetY(), 0);
+    CAM_HOME.set(0, homeTargetY() + 0.42, homeDistance());
+  }
   camera.position.copy(CAM_HOME);
   controls.target.copy(TARGET_HOME);
   controls.update();
@@ -2302,7 +2336,14 @@ function refit() {
   const H = innerHeight, W = innerWidth;
   const tc = camera.clone(); tc.zoom = 1; tc.clearViewOffset(); tc.aspect = W / H; tc.updateProjectionMatrix(); tc.updateMatrixWorld(true);
   const pr = function (y) { const v = new THREE.Vector3(0, y, 0).project(tc); return (1 - v.y) / 2 * H; };
-  const yH = pr(1.95), yF = pr(0.0);
+  let yH = pr(1.95), yF = pr(0.0);
+  if (current?.entry.circleView) {
+    yH = Infinity; yF = -Infinity;
+    circleEnvelope(p => {
+      const y = (1 - p.project(tc).y) / 2 * H;
+      yH = Math.min(yH, y); yF = Math.max(yF, y);
+    });
+  }
   const A = 72, B = shEl.offsetTop - 10;
   if (B - A < 120) { tZ = 1; tS = 0; return; }
   const z = Math.max(0.4, Math.min(1, (B - A) / (yF - yH) * 0.97));
@@ -2628,14 +2669,14 @@ function syncMotionUI() {
     const id = b.dataset.id, on = id === active;
     b.hidden = cart && id !== 'walk'; b.style.display = b.hidden ? 'none' : '';
     if (id === 'walk') {
-      const mode = cart ? { name: '굴러오기', emoji: '🐾' } : MOTION_MAP.walk;
+      const mode = cart ? { name: '한 바퀴', emoji: '🐾' } : MOTION_MAP.walk;
       b.querySelector('b').textContent = mode.name;
       b.querySelector('.mi').textContent = mode.emoji;
       b.setAttribute('aria-label', mode.name);
     }
     b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on));
   });
-  const Mm = cart ? { name: '굴러오기', emoji: '🐾' } : MOTION_MAP[MOTION] || MOTIONS[0];
+  const Mm = cart ? { name: '한 바퀴', emoji: '🐾' } : MOTION_MAP[MOTION] || MOTIONS[0];
   $('motCur').textContent = '동작 · ' + Mm.name; $('motIc').textContent = Mm.emoji || '•';
   motBtn.setAttribute('aria-label', '동작 선택: ' + Mm.name);
 }

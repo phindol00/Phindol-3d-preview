@@ -16,13 +16,13 @@ UI는 PHINDOL OFFICE와 같은 Liquid Glass 스타일(큰 패널만 블러, 작�
 | MIMIC R2 | 밈봇 | `models/opt/MIMIC-R2.glb` | `models/dot-revision/MIMIC-R2.glb` |
 | NEX R1 | 테크봇 | `models/opt/NEX-R1.glb` | `models/dot-revision/NEX-R1.glb` |
 | PULSE R3 | 엑서봇 | `models/opt/PULSE-R3.glb` | `models/dot-revision/PULSE-R3.glb` |
-| 포메 카트 | 카트 | `models/opt/POME-CART.glb` | `models/dot-revision/POME-CART.glb` |
+| 포메 카트 | 카트 | `models/opt/POME-CART-360.glb` | `models/dot-revision/POME-CART-360.glb` |
 R1·R2·R3 모델에는 `Walking` 클립이 포함됩니다. 대기와 쪼그려앉기는 기존 뷰어가 뼈로 만드는 동작입니다. PULSE R3는 전용 대기 자세를 쓰며, 쪼그려앉을 때 오른손의 카메라 쥐는 자세를 유지합니다.
 
 이전 원본 PHIN·SAVOR(`models/PHIN.glb`, `models/SAVOR.glb`)는 R1로 대체되어 삭제했습니다(git 태그 `pre-perf-greet` 에 남아 있음).
 `?char=PHIN_R1|SAVOR_R1|MIMIC_R2|NEX_R1|PULSE_R3|POME_CART` 로 시작 캐릭터를 고를 수 있고, 마지막 선택은 저장됩니다. 없는 ID는 PHIN R1 로 열립니다.
 
-포메 카트는 `Cart_Roll_to_Stop`(4초)을 한 번 재생한 뒤 멈춥니다. 재생 버튼으로 처음부터 다시 볼 수 있으며, 사람용 쪼그려앉기나 발소리는 적용하지 않습니다.
+포메 카트는 `Cart_Circle_360`(7.5초)을 한 번 재생한 뒤 멈춥니다. 재생 버튼으로 처음부터 다시 볼 수 있으며, 사람용 쪼그려앉기나 발소리는 적용하지 않습니다.
 
 ### 모델 압축
 `models/opt/` 는 원본과 같은 해상도의 텍스처를 WebP(q92)로, 지오메트리를 Draco로 압축한 사본입니다
@@ -120,3 +120,5 @@ python3 -m http.server 8000
 - **걷기**: 기존 걷기 클립과 발소리. 재생/일시정지·속도 버튼은 걷기에서 동작합니다.
 - **쪼그려앉기**: 메시·리깅·디자인은 그대로 두고 뼈만 움직여 만든 동작입니다. 약 0.7초 동안 부드럽게 내려가며, 다리 2본 IK로 발은 바닥에 고정됩니다. 선택된 동작을 다시 누르면 대기로 돌아갑니다.
 - 저장: localStorage(`phindol3d.motion.v1`)와 `?motion=idle|walk|squat`. 캐릭터를 바꿔도 선택한 동작은 유지됩니다.
+
+포메 카트는 한 바퀴를 시작 위치와 방향에서 마칩니다. 기본 카메라는 주행 범위 전체를 보여 주며, 핀치/스크롤 확대와 시점 초기화도 사용할 수 있습니다.
