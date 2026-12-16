@@ -221,6 +221,7 @@ button:not(:disabled):active{scale:.93 .89;transition:scale .09s ease-out,backgr
 .ctl:disabled{opacity:.38;filter:saturate(.4)}
 .ctl.on{background:radial-gradient(120% 80% at var(--lgx) var(--lgy),rgba(255,255,255,.55),rgba(255,255,255,0) 55%),linear-gradient(180deg,#f3d48f,#d9b064 55%,#bf8f42)!important;
   border-color:#f6dea6!important;color:#3a2606;box-shadow:inset 0 1px 0 rgba(255,250,232,.95),inset 0 -2px 6px rgba(150,100,30,.28),0 6px 16px rgba(196,145,60,.35)!important}
+body:not([data-zone="character"]) #pomeMode{display:none}
 #playBtn{width:48px;height:44px;border-radius:16px}
 #speeds{display:inline-flex;padding:3px;border-radius:15px;background:var(--track);box-shadow:var(--track-sh);gap:2px;flex:none}
 #speeds button{position:relative;z-index:1;height:34px;min-width:40px;padding:0 8px;border-radius:12px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink-2)}
@@ -760,6 +761,7 @@ body.zone-empty-stage #empty{visibility:hidden;opacity:0}
 
 <div class="panel" id="dock">
   <div id="groundBar"><span class="gl" aria-hidden="true">지형</span><div id="surfs" role="listbox" aria-label="지형(바닥)"></div></div>
+  <button class="glass-sm" id="pomeMode" style="margin:4px auto;padding:6px 12px;min-height:32px" hidden>카트에서 내리기</button>
   <div class="dock-main">
   <div id="bar" aria-label="재생 컨트롤">
     <button class="ctl glass-sm" id="playBtn" aria-label="일시정지" title="재생/일시정지 (Space)" disabled></button>
@@ -910,6 +912,8 @@ function renderCharacterName(el, entry) {
   }
 }
 
+const pomeCart = ROSTER.find(e => e.id === 'POME_CART');
+const pomeJump = { ...pomeCart, id:'POME_CART_JUMP', rosterId:'POME_CART', file:'models/dot-revision/POME-CART-JUMP-web.glb', src:null, rollClip:'JumpOut', circleView:false, jumpView:true };
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DARK = () => document.documentElement.dataset.tone === 'dark';
 const $ = id => document.getElementById(id);
@@ -1332,7 +1336,7 @@ async function loadCharacter(entry, onProgress = () => {}) {
     gltf = await parse(entry.src);
   }
   const group = gltf.scene;
-  const clip = entry.rollClip ? gltf.animations.find(a => a.name === entry.rollClip)
+  const clip = entry.rollClip ? (gltf.animations.find(a => a.name === entry.rollClip) || (entry.jumpView ? gltf.animations[0] : undefined))
     : (gltf.animations.find(a => /walk/i.test(a.name)) || gltf.animations[0]);
   if (entry.rollClip && !clip) throw new Error('카트 주행 애니메이션을 찾을 수 없어요.');
   // 클립 첫 포즈의 스키닝 적용 크기로 높이와 바닥을 맞춤.
@@ -1370,7 +1374,16 @@ async function loadCharacter(entry, onProgress = () => {}) {
   }
   const contacts = clip && !entry.rollClip ? detectContacts(group, clip) : { list: [], dur: 0, sig: null };
   const motion = entry.rollClip ? null : prepMotion({ group, entry, clips: gltf.animations });
-  const item = { group, mixer, action, entry, contacts, motion, stats: { tris: Math.round(tris), clip: clip?.name || '없음', dur: clip?.duration || 0 } };
+  let jumpBounds = null;
+  if (entry.jumpView && clip) {
+    jumpBounds = new THREE.Box3();
+    for (let i=0; i<=16; i++) {
+      mixer.setTime(clip.duration*i/16);
+      jumpBounds.union(posedBox(group));
+    }
+    action.reset().play(); mixer.setTime(0);
+  }
+  const item = { group, mixer, action, entry, contacts, motion, jumpBounds, stats: { tris: Math.round(tris), clip: clip?.name || '없음', dur: clip?.duration || 0 } };
   if (entry.rollClip) mixer.addEventListener('finished', e => {
     if (e.action !== action) return;
     item.cartPlaying = false; item.cartFinished = true;
@@ -2085,7 +2098,7 @@ function setRosterActive(entry) {
   renderCharacterName($('tgtCur'), entry);
   if (entry.role) $('tgtCur').append(' · ' + entry.role);
   $('tgtDot').style.setProperty('--c', entry.color);
-  rosterEl.querySelectorAll('.slot').forEach(b => b.setAttribute('aria-selected', b.dataset.id === entry.id ? 'true' : 'false'));
+  rosterEl.querySelectorAll('.slot').forEach(b => b.setAttribute('aria-selected', b.dataset.id === (entry.rosterId || entry.id) ? 'true' : 'false'));
 }
 
 function clearStageModel() {
@@ -2093,9 +2106,15 @@ function clearStageModel() {
   stage.visible = true;
 }
 
+$('pomeMode').addEventListener('click', () => {
+  if (currentEntry.id === 'POME_CART') selectCharacter(pomeJump);
+  else if (currentEntry.jumpView) selectCharacter(pomeCart);
+});
 async function selectCharacter(entry) {
   currentEntry = entry;
-  try { localStorage.setItem(CHAR_KEY, entry.id); } catch (e) { /* 무시 */ }
+  try { localStorage.setItem(CHAR_KEY, entry.rosterId || entry.id); } catch (e) { /* 무시 */ }
+  $('pomeMode').hidden = entry.id !== 'POME_CART' && !entry.jumpView;
+  $('pomeMode').textContent = entry.jumpView ? '360° 주행' : '카트에서 내리기';
   setRosterActive(entry);
   syncSndUI();
   const token = ++loadToken;
@@ -2109,10 +2128,10 @@ async function selectCharacter(entry) {
   try {
     const item = await loadCharacter(entry, p => { $('loaderText').textContent = displayName(entry) + ' 불러오는 중… ' + Math.round(p * 100) + '%'; });
     if (token !== loadToken) return;
-    const framingChanged = Boolean(current?.entry.circleView) !== Boolean(entry.circleView);
+    const framingChanged = Boolean(current?.entry.circleView) !== Boolean(entry.circleView) || Boolean(current?.entry.jumpView) !== Boolean(entry.jumpView);
     clearStageModel();
     current = item;
-    stage.visible = !entry.circleView; // keep the full circle on the continuous floor, off the raised actor podium.
+    stage.visible = !entry.circleView && !entry.jumpView; // keep the full circle on the continuous floor, off the raised actor podium.
     if (framingChanged) resetView();
     scene.add(item.group);
     zoneOnCharacterShown(item);
@@ -2186,7 +2205,11 @@ function circleHome(aspect, fov) {
 }
 function resetView() {
   if (typeof ZONE !== 'undefined' && ZONE !== 'character') { applyHome(zoneHome(), false); return; }
-  if (current?.entry.circleView) {
+  if (current?.entry.jumpView) {
+    const home = jumpHome(current.jumpBounds);
+    TARGET_HOME.copy(home.target); CAM_HOME.copy(home.position);
+    controls.maxDistance = home.maxD;
+  } else if (current?.entry.circleView) {
     const home = circleHome(camera.aspect, camera.fov);
     TARGET_HOME.copy(home.target);
     CAM_HOME.copy(home.position);
@@ -2640,7 +2663,7 @@ function syncMotionControls() {
   updatePlayBtn();
   if (current?.entry.rollClip) {
     const st = $('progState');
-    if (st) st.textContent = current.cartFinished ? '정지 · 다시 재생 가능' : current.cartPlaying ? '굴러오는 중' : '일시정지';
+    if (st) st.textContent = current.cartFinished ? '정지 · 다시 재생 가능' : current.cartPlaying ? (current.entry.jumpView ? '카트에서 내리는 중' : '굴러오는 중') : '일시정지';
     document.body.classList.remove('motion-walk');
     return;
   }
@@ -3089,7 +3112,14 @@ function boxCorners(box) {
   for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) a.push(new THREE.Vector3(x, y, z));
   return a;
 }
-function characterHome() { // resetView 와 같은 계산 (카메라는 옮기지 않음)
+function jumpHome(box) {
+  const target = box.getCenter(new THREE.Vector3());
+  const dir = new THREE.Vector3(-.46, .44, .80).normalize();
+  const d = Math.max(1.5, fitPoints(boxCorners(box), target, dir, .78, isPortrait() ? .46 : .60));
+  return { target, position: target.clone().addScaledVector(dir,d), maxD: Math.max(24,d*2), minD:1.4 };
+}
+function characterHome() {
+  if (current?.entry.jumpView) return jumpHome(current.jumpBounds); // resetView 와 같은 계산 (카메라는 옮기지 않음)
   if (current?.entry.circleView) {
     const home = circleHome(camera.aspect, camera.fov);
     return { target: home.target, position: home.position, maxD: Math.max(24, home.position.distanceTo(home.target) * 1.25), minD: 1.4 };
@@ -3218,7 +3248,7 @@ function setZone(id, opt = {}) {
 }
 
 // 캐릭터가 (다시) 무대에 올라올 때 구역 상태 반영
-const entry_circle = item => Boolean(item?.entry.circleView);
+const entry_circle = item => Boolean(item?.entry.circleView || item?.entry.jumpView);
 function zoneOnCharacterShown(item) {
   stageWanted = !entry_circle(item);
   if (ZONE !== 'character') {
