@@ -595,6 +595,12 @@ body.ls-open #hint{opacity:0}
 /* 메뉴는 각 버튼 바로 아래에 열림 (구역 전환이 위에 생겨서 컨테이너 기준 대신 래퍼 기준) */
 .dd-wrap{position:relative;display:flex;flex-direction:column}
 .dd-wrap.mot-wrap{transition:max-height .36s ease,margin-top .36s ease,opacity .28s ease}
+/* 가구·공간 구역: 지형 줄 + 캐릭터 전용 컨트롤(재생·속도·발소리) 숨김 */
+#groundBar{max-height:60px;transition:opacity .3s ease,max-height .38s ease,margin-bottom .38s ease,visibility .3s}
+body:not([data-zone="character"]) #groundBar{opacity:0;visibility:hidden;max-height:0;margin-bottom:-6px;pointer-events:none;overflow:hidden}
+#playBtn,#speeds,#sndBtn,#bar .sep{transition:opacity .3s ease}
+body:not([data-zone="character"]) #playBtn,body:not([data-zone="character"]) #speeds,body:not([data-zone="character"]) #sndBtn,body:not([data-zone="character"]) #bar .sep{display:none}
+@media (min-width:900px){ body:not([data-zone="character"]) #bar{justify-content:center} body:not([data-zone="character"]) .dock-main{justify-content:center} }
 /* ── 구역 전환 (최상위: 캐릭터 · 가구 · 공간) + 구역 빈 상태 */
 #zones{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:4px;border-radius:20px;width:268px;isolation:isolate;
   background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.22) 45%,rgba(255,255,255,.34)),rgba(255,250,242,.42);
@@ -988,6 +994,11 @@ const floor = new Reflector(new THREE.CircleGeometry(7, 96), {
 });
 floor.rotation.x = -Math.PI / 2;
 floor.position.y = -0.004;
+// 구역 전환용 페이드: Reflector 셰이더는 알파 1 고정이라 uniform 으로 알파를 조절
+floor.material.uniforms.uZoneFade = { value: 1 };
+floor.material.transparent = true;
+floor.material.fragmentShader = 'uniform float uZoneFade;\n' + floor.material.fragmentShader.replace('blendOverlay( base.rgb, color ), 1.0 );', 'blendOverlay( base.rgb, color ), uZoneFade );');
+floor.material.needsUpdate = true;
 scene.add(floor);
 // 반사 위에 덮는 반투명 막: 가장자리로 갈수록 배경에 녹아듦
 function fadeTexture() { // 알파만 담은 라디얼 막 — 색은 프리셋(fade 색)이 정함
@@ -1005,6 +1016,7 @@ const fade = new THREE.Mesh(new THREE.CircleGeometry(7.01, 96),
 fade.rotation.x = -Math.PI / 2;
 fade.position.y = -0.002;
 scene.add(fade);
+let shadowBaseOp = DARK() ? 0.38 : 0.22;
 const shadowCatcher = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: DARK() ? 0.38 : 0.22 }));
 shadowCatcher.rotation.x = -Math.PI / 2;
 shadowCatcher.receiveShadow = true;
@@ -1187,7 +1199,8 @@ function applyState(s0) {
   floor.material.uniforms.color.value.copy(s.flr);
   fade.material.color.copy(s.fade);
   podium.material.color.copy(s.pod);
-  shadowCatcher.material.opacity = s.shOp * (1 - 0.3 * s.kSoft);
+  shadowBaseOp = s.shOp * (1 - 0.3 * s.kSoft);
+  shadowCatcher.material.opacity = shadowBaseOp * (GF_READY ? GF.shadow.a : 1);
   bounceL.position.copy(SUBJ).addScaledVector(dirFrom(s.kAz, -55), 6); if (s.bncC) bounceL.color.copy(s.bncC); bounceL.intensity = (s.bnc || 0) * Math.min(s.kInt, 3);
   if (gz.visible) updateGizmos(s0);
 }
@@ -1871,7 +1884,7 @@ function loadPBR(id) {
     const rep = 14 / cfg.dim; [d, n, a].forEach(t => t.repeat.set(rep, rep));
     const m = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(cfg.tint[0], cfg.tint[1], cfg.tint[2]), map: d, normalMap: n, normalScale: new THREE.Vector2(cfg.nS, cfg.nS), roughnessMap: a, aoMap: a, aoMapIntensity: cfg.aoI, roughness: 1, metalness: 0 });
     m.userData.envBase = 0.35; patchPBR(m, cfg); registerEnvMat(m); PBR_MATS[id] = m;
-    if (GROUND === id) groundDisc.material = m;
+    if (GROUND === id) { groundDisc.material = m; applyGroundFade(); }
     return m;
   }).catch(e => { console.warn('ground PBR load failed', id, e && e.message); PBR_LOADING[id] = null; return null; }));
 }
@@ -1960,10 +1973,12 @@ function applyGroundVisual(id) {
   podium.visible = !on; floor.visible = !on; groundDisc.visible = on;
   fade.material.map = on ? FADE_GROUND : FADE_STUDIO; fade.material.needsUpdate = true;
   for (const k in DECO) if (DECO[k]) DECO[k].visible = false;
+  if (GF_READY) applyGroundFade();
   if (!on) return;
   if (PBR_MATS[id]) groundDisc.material = PBR_MATS[id];
   else { const t = groundTex(id), m = PLACEHOLDER_MAT; groundDisc.material = m; m.map = t.map; m.bumpMap = t.bump; m.bumpScale = t.bumpScale; m.roughness = t.rough; m.needsUpdate = true; loadPBR(id); }
   const o = ensureDeco(id); if (o) o.visible = true;
+  if (GF_READY) applyGroundFade();
 }
 // 바닥 변경: 시각 + 환경광(0.5초 전환) + 소리 재질. nosave=true면 저장 안 함(?ground= 파라미터)
 function setGround(id, opt) {
@@ -2821,7 +2836,7 @@ const SPACES = [
 const ZONES = [
   { id: 'character', name: '캐릭터', full: '캐릭터 · 생물체', emoji: '🧍', items: ROSTER },
   { id: 'furniture', name: '가구', full: '가구 · 물체', emoji: '🪑', items: FURNITURE, empty: '가구가 곧 들어와요', emptyDesc: '앞으로 넣을 가구·물체를 이곳에서 돌려볼 수 있어요.' },
-  { id: 'space', name: '공간', full: '공간', emoji: '🏠', items: SPACES, empty: '공간이 곧 들어와요', emptyDesc: '빈 공간을 모니터링하는 구역이에요. 지금은 현재 지형을 넓게 보여드려요.' },
+  { id: 'space', name: '공간', full: '공간', emoji: '🏠', items: SPACES, empty: '공간이 곧 들어와요', emptyDesc: '빈 공간을 모니터링하는 구역이에요. 지금은 빈 화면으로 보여드려요.' },
 ];
 const ZONE_MAP = Object.fromEntries(ZONES.map(z => [z.id, z]));
 const ZONE_KEY = 'phindol3d.zone.v1', ITEM_KEY = z => 'phindol3d.zone.' + z + '.item.v1';
@@ -2958,11 +2973,53 @@ function fadeTick(dt) {
     fadeRoot(root, F.a + (F.target - F.a) * k);
   });
 }
+let ZONE_INSTANT = false;
 let stageWanted = true; // 캐릭터 구역에서 단상을 보여줄지 (포메 카트는 숨김)
 function syncStageForZone() {
-  if (ZONE === 'character') { fadeTo(stage, stageWanted ? 1 : 0); return; }
-  fadeTo(stage, ZONE === 'furniture' && zoneObj ? 1 : 0);
+  if (ZONE === 'character') fadeTo(stage, stageWanted ? 1 : 0);
+  else fadeTo(stage, 0); // 가구·공간 구역: 단상 없음
+  syncGroundForZone(ZONE_INSTANT);
+  ZONE_INSTANT = false;
 }
+
+// ── 가구·공간 구역: 바닥(반사 바닥·지형·페이드 막·디테일) 숨김. 가구는 접지 그림자만 은은하게 남김
+var GF_READY = false;
+const GF = {
+  ground: { a: 1, t: 1 },  // 바닥 전체
+  shadow: { a: 1, t: 1 },  // 접지 그림자 (공간에서는 숨김)
+};
+function groundWanted() { return ZONE === 'character' ? 1 : 0; }
+function shadowWanted() { return ZONE === 'space' ? 0 : 1; }
+function applyGroundFade() {
+  const g = GF.ground.a, sh = GF.shadow.a, studio = GROUND === 'studio';
+  floor.material.uniforms.uZoneFade.value = g;
+  floor.visible = studio && g > 0.003;
+  groundDisc.visible = !studio && g > 0.003;
+  if (groundDisc.material) {
+    const m = groundDisc.material;
+    if (m.userData.zgBase === undefined) m.userData.zgBase = { transparent: m.transparent, opacity: m.opacity };
+    if (g >= 0.999) { m.transparent = m.userData.zgBase.transparent; m.opacity = m.userData.zgBase.opacity; }
+    else { m.transparent = true; m.opacity = m.userData.zgBase.opacity * g; }
+  }
+  fade.material.opacity = g; fade.visible = g > 0.003;
+  deco.visible = g > 0.003;
+  deco.traverse(o => { if (o.isMesh || o.isInstancedMesh) { const m = o.material; if (!m) return;
+    if (m.userData.zgBase === undefined) m.userData.zgBase = { transparent: m.transparent, opacity: m.opacity };
+    if (g >= 0.999) { m.transparent = m.userData.zgBase.transparent; m.opacity = m.userData.zgBase.opacity; } else { m.transparent = true; m.opacity = m.userData.zgBase.opacity * g; } } });
+  shadowCatcher.material.opacity = shadowBaseOp * sh;
+  shadowCatcher.visible = sh > 0.003;
+}
+function syncGroundForZone(instant) {
+  GF.ground.t = groundWanted(); GF.shadow.t = shadowWanted();
+  if (instant || REDUCED) { GF.ground.a = GF.ground.t; GF.shadow.a = GF.shadow.t; }
+  applyGroundFade();
+}
+function groundFadeTick(dt) {
+  let ch = false; const k = 1 - Math.exp(-dt * 6.5);
+  for (const key of ['ground', 'shadow']) { const F = GF[key]; if (Math.abs(F.a - F.t) < 0.002) { if (F.a !== F.t) { F.a = F.t; ch = true; } continue; } F.a += (F.t - F.a) * k; ch = true; }
+  if (ch || GF.ground.a < 0.999 || GF.shadow.a < 0.999) applyGroundFade();
+}
+GF_READY = true;
 
 // ── 가구/공간 모델 로더 (공용)
 const zoneCache = new Map(); // key -> { root, box, entry }
@@ -3161,8 +3218,9 @@ function setZone(id, opt = {}) {
 }
 
 // 캐릭터가 (다시) 무대에 올라올 때 구역 상태 반영
+const entry_circle = item => Boolean(item?.entry.circleView);
 function zoneOnCharacterShown(item) {
-  stageWanted = stage.visible;
+  stageWanted = !entry_circle(item);
   if (ZONE !== 'character') {
     fadeRoot(item.group, 0); fadeTo(item.group, 0);
     pauseCharacter();
@@ -3173,7 +3231,7 @@ function zoneOnCharacterShown(item) {
 
 // 시작: 저장된/요청된 구역 적용
 syncZoneTabs();
-if (ZONE !== 'character') setZone(ZONE, { force: true, instant: true, nosave: true, nourl: true });
+if (ZONE !== 'character') { ZONE_INSTANT = true; setZone(ZONE, { force: true, instant: true, nosave: true, nourl: true }); syncGroundForZone(true); }
 else { renderZonePicker(); syncCharDot(); }
 
 // ── 시작
@@ -3189,7 +3247,7 @@ function loop() {
     $('progFill').style.width = (t / dur * 100).toFixed(1) + '%';
     $('progTime').textContent = t.toFixed(2) + 's / ' + dur.toFixed(2) + 's · ' + speed + '×';
   }
-  fadeTick(dt); camTick();
+  fadeTick(dt); groundFadeTick(dt); camTick();
   lightTick();
   groundTick(performance.now() / 1000);
   viewTick();
