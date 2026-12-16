@@ -16,13 +16,16 @@ UI는 PHINDOL OFFICE와 같은 Liquid Glass 스타일(큰 패널만 블러, 작�
 | MIMIC R2 | 밈봇 | `models/opt/MIMIC-R2.glb` | `models/dot-revision/MIMIC-R2.glb` |
 | NEX R1 | 테크봇 | `models/opt/NEX-R1.glb` | `models/dot-revision/NEX-R1.glb` |
 | PULSE R3 | 엑서봇 | `models/opt/PULSE-R3.glb` | `models/dot-revision/PULSE-R3.glb` |
+| 포메 카트 | 카트 | `models/opt/POME-CART.glb` | `models/dot-revision/POME-CART.glb` |
 R1·R2·R3 모델에는 `Walking` 클립이 포함됩니다. 대기와 쪼그려앉기는 기존 뷰어가 뼈로 만드는 동작입니다. PULSE R3는 전용 대기 자세를 쓰며, 쪼그려앉을 때 오른손의 카메라 쥐는 자세를 유지합니다.
 
 이전 원본 PHIN·SAVOR(`models/PHIN.glb`, `models/SAVOR.glb`)는 R1로 대체되어 삭제했습니다(git 태그 `pre-perf-greet` 에 남아 있음).
-`?char=PHIN_R1|SAVOR_R1|MIMIC_R2|NEX_R1|PULSE_R3` 로 시작 캐릭터를 고를 수 있고, 마지막 선택은 저장됩니다. 없는 ID는 PHIN R1 로 열립니다.
+`?char=PHIN_R1|SAVOR_R1|MIMIC_R2|NEX_R1|PULSE_R3|POME_CART` 로 시작 캐릭터를 고를 수 있고, 마지막 선택은 저장됩니다. 없는 ID는 PHIN R1 로 열립니다.
+
+포메 카트는 `Cart_Roll_to_Stop`(4초)을 한 번 재생한 뒤 멈춥니다. 재생 버튼으로 처음부터 다시 볼 수 있으며, 사람용 쪼그려앉기나 발소리는 적용하지 않습니다.
 
 ### 모델 압축
-`models/opt/` 는 원본과 같은 2048px 텍스처를 WebP(q92)로, 지오메트리를 Draco로 압축한 사본입니다
+`models/opt/` 는 원본과 같은 해상도의 텍스처를 WebP(q92)로, 지오메트리를 Draco로 압축한 사본입니다
 (gltf-transform `webp --quality 92` → `draco`). 디코더는 three 0.160 과 같은 CDN 버전에서 불러옵니다.
 원본 GLB를 수정했다면 같은 명령으로 `models/opt/` 를 다시 만들어 주세요.
 

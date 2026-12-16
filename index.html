@@ -798,6 +798,7 @@ const ROSTER = [
   { id: 'MIMIC_R2', name: 'MIMIC', revision: 'R2', label: 'MIMIC R2 (밈봇)',   role: '밈봇',   color: '#e56aa0', file: 'models/opt/MIMIC-R2.glb', src: 'models/dot-revision/MIMIC-R2.glb', shoe: 'boots' },
   { id: 'NEX_R1', name: 'NEX', revision: 'R1', label: 'NEX R1 (테크봇)', role: '테크봇', color: '#547bc4', file: 'models/opt/NEX-R1.glb', src: 'models/dot-revision/NEX-R1.glb', shoe: 'sneaker' },
   { id: 'PULSE_R3', name: 'PULSE', revision: 'R3', label: 'PULSE R3 (엑서봇)', role: '엑서봇', color: '#606777', file: 'models/opt/PULSE-R3.glb', src: 'models/dot-revision/PULSE-R3.glb', shoe: 'sneaker', preserveCameraGrip: true },
+  { id: 'POME_CART', name: '포메 카트', label: '포메 카트', role: '카트', color: '#b39470', file: 'models/opt/POME-CART.glb', src: 'models/dot-revision/POME-CART.glb', rollClip: 'Cart_Roll_to_Stop' },
 ];
 // 선택 캐릭터 저장/복원 (?char=ID). 없는 ID(삭제된 원본 PHIN·SAVOR 등)는 PHIN_R1 로 폴백
 const CHAR_KEY = 'phindol3d.char.v1', DEFAULT_CHAR = 'PHIN_R1';
@@ -1228,13 +1229,20 @@ async function fetchModelBuffer(file, onProgress) {
 
 async function loadCharacter(entry, onProgress = () => {}) {
   if (cache.has(entry.id)) return cache.get(entry.id);
-  const buf = await fetchModelBuffer(entry.file, onProgress);
-  const gltf = await loader.parseAsync(buf, '');
+  const parse = async file => loader.parseAsync(await fetchModelBuffer(file, onProgress), '');
+  let gltf;
+  try { gltf = await parse(entry.file); }
+  catch (err) {
+    if (!entry.rollClip || !entry.src || entry.src === entry.file) throw err;
+    gltf = await parse(entry.src);
+  }
   const group = gltf.scene;
-  // 걷기 첫 프레임 포즈 기준으로 실제(스키닝 적용) 크기를 재서 높이를 1.7로 맞추고 발을 바닥에 붙임
-  if (gltf.animations.length) {
-    const c0 = gltf.animations.find(a => /walk/i.test(a.name)) || gltf.animations[0];
-    const m0 = new THREE.AnimationMixer(group); m0.clipAction(c0).play(); m0.update(0);
+  const clip = entry.rollClip ? gltf.animations.find(a => a.name === entry.rollClip)
+    : (gltf.animations.find(a => /walk/i.test(a.name)) || gltf.animations[0]);
+  if (entry.rollClip && !clip) throw new Error('카트 주행 애니메이션을 찾을 수 없어요.');
+  // 클립 첫 포즈의 스키닝 적용 크기로 높이와 바닥을 맞춤.
+  if (clip) {
+    const m0 = new THREE.AnimationMixer(group); m0.clipAction(clip).play(); m0.update(0);
   }
   group.updateMatrixWorld(true);
   const box = posedBox(group);
@@ -1260,15 +1268,19 @@ async function loadCharacter(entry, onProgress = () => {}) {
     }
   });
   const mixer = new THREE.AnimationMixer(group);
-  let action = null, clip = null;
-  if (gltf.animations.length) {
-    clip = gltf.animations.find(a => /walk/i.test(a.name)) || gltf.animations[0];
-    action = mixer.clipAction(clip);
+  const action = clip ? mixer.clipAction(clip) : null;
+  if (action) {
+    if (entry.rollClip) { action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = true; }
     action.play();
   }
-  const contacts = clip ? detectContacts(group, clip) : { list: [], dur: 0, sig: null };
-  const motion = prepMotion({ group, entry, clips: gltf.animations });
+  const contacts = clip && !entry.rollClip ? detectContacts(group, clip) : { list: [], dur: 0, sig: null };
+  const motion = entry.rollClip ? null : prepMotion({ group, entry, clips: gltf.animations });
   const item = { group, mixer, action, entry, contacts, motion, stats: { tris: Math.round(tris), clip: clip?.name || '없음', dur: clip?.duration || 0 } };
+  if (entry.rollClip) mixer.addEventListener('finished', e => {
+    if (e.action !== action) return;
+    item.cartPlaying = false; item.cartFinished = true;
+    if (current === item) syncMotionControls();
+  });
   cache.set(entry.id, item);
   return item;
 }
@@ -1922,9 +1934,17 @@ function setControlsEnabled(on) {
   document.body.classList.toggle('no-model', !on);
   if (!on && controls.autoRotate) { controls.autoRotate = false; spinBtn.classList.remove('on'); spinBtn.setAttribute('aria-pressed', 'false'); }
 }
+function restartCart(item) {
+  item.cartFinished = false; item.cartPlaying = true;
+  item.action.reset().play();
+  item.mixer.update(0);
+  item.group.updateMatrixWorld(true);
+}
 function updatePlayBtn() {
-  playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
-  playBtn.setAttribute('aria-label', playing ? '일시정지' : '재생');
+  const cart = current?.entry.rollClip;
+  const active = cart ? current.cartPlaying : playing;
+  playBtn.innerHTML = active ? ICON_PAUSE : ICON_PLAY;
+  playBtn.setAttribute('aria-label', active ? '일시정지' : cart && current.cartFinished ? '다시 재생' : '재생');
 }
 updatePlayBtn();
 
@@ -1994,13 +2014,18 @@ async function selectCharacter(entry) {
     clearStageModel();
     current = item;
     scene.add(item.group);
-    if (item.action) { item.action.paused = !playing; item.mixer.timeScale = speed; }
+    if (item.action) {
+      item.mixer.timeScale = speed;
+      if (entry.rollClip) restartCart(item);
+      else item.action.paused = !playing;
+    }
     setControlsEnabled(true);
     showCard(entry, 'ready', { stats: item.stats });
     fsReset(); if (typeof syncSndUI === 'function') syncSndUI();
     if (item.motion) { const M = item.motion; M.active = false; if (MOTION !== 'walk') { applySnap(motionTargetSnap(item, MOTION)); item.group.updateMatrixWorld(true); } }
+    syncMotionUI();
     syncMotionControls();
-    $('progState').textContent = playing ? '걷기 재생 중' : '일시정지';
+    if (!entry.rollClip) $('progState').textContent = playing ? '걷기 재생 중' : '일시정지';
   } catch (err) {
     if (token !== loadToken) return;
     console.error(err);
@@ -2012,6 +2037,12 @@ async function selectCharacter(entry) {
 
 // ── 컨트롤
 playBtn.addEventListener('click', () => {
+  if (current?.entry.rollClip) {
+    if (current.cartFinished) restartCart(current);
+    else { current.cartPlaying = !current.cartPlaying; current.action.paused = !current.cartPlaying; }
+    syncMotionControls();
+    return;
+  }
   playing = !playing;
   updatePlayBtn();
   if (current?.action) current.action.paused = !playing;
@@ -2447,6 +2478,10 @@ function motionTargetSnap(item, m) {
 let motionClock = 0;
 function setMotion(m, opt) {
   opt = opt || {}; if (!MOTION_MAP[m]) return;
+  if (current?.entry.rollClip) {
+    if (m === 'walk') { restartCart(current); syncMotionControls(); }
+    return;
+  }
   const prev = MOTION; MOTION = m;
   if (!opt.nosave) { SAVED_MOTION = m; try { localStorage.setItem(MOTION_KEY, m); } catch (e) { /* 무시 */ } }
   const item = current;
@@ -2461,6 +2496,13 @@ function setMotion(m, opt) {
   syncMotionUI(); syncMotionControls();
 }
 function syncMotionControls() {
+  updatePlayBtn();
+  if (current?.entry.rollClip) {
+    const st = $('progState');
+    if (st) st.textContent = current.cartFinished ? '정지 · 다시 재생 가능' : current.cartPlaying ? '굴러오는 중' : '일시정지';
+    document.body.classList.remove('motion-walk');
+    return;
+  }
   const walk = MOTION === 'walk';
   const st = $('progState'); if (st) st.textContent = walk ? (playing ? '걷기 재생 중' : '일시정지') : (MOTION === 'squat' ? '쪼그려앉기' : '대기 중');
   document.body.classList.toggle('motion-walk', walk);
@@ -2517,7 +2559,8 @@ function syncSndUI() {
   $('snEm').textContent = s ? s.emoji : '👣'; $('snName').textContent = s ? s.name : (e && e.file ? '신발 정보 없음' : '캐릭터를 골라주세요');
   $('snDesc').textContent = s ? s.desc : '이 캐릭터는 아직 신발 프로파일이 없어요.';
   const c = current && current.entry === e && current.contacts && current.contacts.list;
-  $('snInfo').textContent = c && c.length ? '접지 감지 · ' + c.map(x => (x.side === 'L' ? '왼발 ' : '오른발 ') + x.t.toFixed(2) + 's').join(' · ') : '걷기 클립에서 발 접지를 찾지 못했어요.';
+  $('snTest').disabled = Boolean(e?.rollClip);
+  $('snInfo').textContent = e?.rollClip ? '카트에는 발소리를 적용하지 않아요.' : c && c.length ? '접지 감지 · ' + c.map(x => (x.side === 'L' ? '왼발 ' : '오른발 ') + x.t.toFixed(2) + 's').join(' · ') : '걷기 클립에서 발 접지를 찾지 못했어요.';
 }
 function sndFlash() { sndBtn.classList.add('tick'); setTimeout(() => sndBtn.classList.remove('tick'), 130); }
 function previewSteps() { // 설정 확인용 두 걸음 (켜짐 여부와 무관하게 사용자가 누를 때만)
@@ -2579,8 +2622,20 @@ const CK = '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor
   });
 })();
 function syncMotionUI() {
-  motionsEl.querySelectorAll('.mot-item').forEach(b => { const on = b.dataset.id === MOTION; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-  const Mm = MOTION_MAP[MOTION] || MOTIONS[0];
+  const cart = Boolean(current?.entry.rollClip);
+  const active = cart ? 'walk' : MOTION;
+  motionsEl.querySelectorAll('.mot-item').forEach(b => {
+    const id = b.dataset.id, on = id === active;
+    b.hidden = cart && id !== 'walk'; b.style.display = b.hidden ? 'none' : '';
+    if (id === 'walk') {
+      const mode = cart ? { name: '굴러오기', emoji: '🐾' } : MOTION_MAP.walk;
+      b.querySelector('b').textContent = mode.name;
+      b.querySelector('.mi').textContent = mode.emoji;
+      b.setAttribute('aria-label', mode.name);
+    }
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on));
+  });
+  const Mm = cart ? { name: '굴러오기', emoji: '🐾' } : MOTION_MAP[MOTION] || MOTIONS[0];
   $('motCur').textContent = '동작 · ' + Mm.name; $('motIc').textContent = Mm.emoji || '•';
   motBtn.setAttribute('aria-label', '동작 선택: ' + Mm.name);
 }
@@ -2593,7 +2648,7 @@ const DDS = {
   tgt: { btn: tgtBtn, menu: tgtMenu, list: rosterEl, sel: '.slot' },
   mot: { btn: motBtn, menu: motMenu, list: motionsEl, sel: '.mot-item' },
 };
-function ddItems(d) { return [...d.list.querySelectorAll(d.sel)]; }
+function ddItems(d) { return [...d.list.querySelectorAll(d.sel)].filter(b => !b.hidden); }
 function setDD(key, open) {
   const d = DDS[key];
   if (open) for (const k in DDS) if (k !== key) setDD(k, false);
@@ -2637,14 +2692,14 @@ function loop() {
   if (current) motionFrame(current, dt);
   if (current?.action) {
     const dur = current.action.getClip().duration || 1;
-    const t = current.action.time % dur;
+    const t = current.entry.rollClip ? Math.min(dur, current.action.time) : current.action.time % dur;
     $('progFill').style.width = (t / dur * 100).toFixed(1) + '%';
     $('progTime').textContent = t.toFixed(2) + 's / ' + dur.toFixed(2) + 's · ' + speed + '×';
   }
   lightTick();
   groundTick(performance.now() / 1000);
   viewTick();
-  if (current && MOTION === 'walk') footTick(current, dt);
+  if (current && !current.entry.rollClip && MOTION === 'walk') footTick(current, dt);
   controls.update();
   if (sheetOpen) updateDiagCam();
   renderer.render(scene, camera);
