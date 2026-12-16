@@ -589,6 +589,76 @@ body.ls-open #hint{opacity:0}
 @media (prefers-reduced-motion: reduce){
   .panel,#top,#card,#dock,.tgt-btn,.tgt-menu,.mot-menu,#lightSheet,#soundSheet,#toast,button,.slot{transition-duration:.01s!important;transition-delay:0s!important}
 }
+
+#roster[hidden],#zoneList[hidden]{display:none!important}
+.tgt-dot.zn-emoji{display:grid;place-items:center;font-size:14px;line-height:1}
+/* 메뉴는 각 버튼 바로 아래에 열림 (구역 전환이 위에 생겨서 컨테이너 기준 대신 래퍼 기준) */
+.dd-wrap{position:relative;display:flex;flex-direction:column}
+.dd-wrap.mot-wrap{transition:max-height .36s ease,margin-top .36s ease,opacity .28s ease}
+/* ── 구역 전환 (최상위: 캐릭터 · 가구 · 공간) + 구역 빈 상태 */
+#zones{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:4px;border-radius:20px;width:268px;isolation:isolate;
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.22) 45%,rgba(255,255,255,.34)),rgba(255,250,242,.42);
+  -webkit-backdrop-filter:blur(26px) saturate(1.8) brightness(1.05);backdrop-filter:blur(26px) saturate(1.8) brightness(1.05);
+  border:1px solid rgba(255,255,255,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.28),inset 1px 0 0 rgba(255,255,255,.35),0 10px 30px rgba(60,40,20,.16),0 2px 6px rgba(60,40,20,.10)}
+#zones .zn-ind{position:absolute;z-index:0;left:4px;top:4px;bottom:4px;width:calc((100% - 8px - 4px) / 3);border-radius:16px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,250,240,.68));
+  box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(80,60,30,.14),0 0 0 1px rgba(201,150,46,.22);
+  transform:translateX(calc(var(--zi,0) * (100% + 2px)));transition:transform .42s cubic-bezier(.2,.9,.3,1.15)}
+#zones .zn{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 4px;border-radius:16px;border:0;background:none;
+  color:var(--ink-2);font:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;transition:color .25s ease,transform .18s}
+#zones .zn .ze{font-size:14px;line-height:1}
+#zones .zn[aria-selected="true"]{color:var(--ink)}
+#zones .zn:active{transform:scale(.95)}
+#zones .zn:focus-visible{outline:2px solid #c9962e;outline-offset:-2px}
+:root[data-tone="dark"] #zones{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.06) 45%,rgba(255,255,255,.12)),rgba(28,22,38,.52);border-color:rgba(255,255,255,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.08),0 12px 34px rgba(0,0,0,.38)}
+:root[data-tone="dark"] #zones .zn{color:rgba(240,232,222,.72)}
+:root[data-tone="dark"] #zones .zn[aria-selected="true"]{color:#2b1d0c}
+:root[data-tone="dark"] #zones .zn-ind{background:linear-gradient(180deg,#f6d993,#d3a24c);box-shadow:inset 0 1px 0 rgba(255,246,220,.9),0 2px 8px rgba(0,0,0,.3)}
+#target .tgt-btn,#target .tgt-menu{width:206px}
+#motWrap{max-height:64px;transition:opacity .28s ease,transform .34s cubic-bezier(.2,.9,.3,1.1),max-height .36s ease,margin-top .36s ease,visibility .3s}
+body:not([data-zone="character"]) #motWrap{opacity:0;visibility:hidden;pointer-events:none;max-height:0;margin-top:-8px;transform:translateY(-8px) scale(.96)}
+body:not([data-zone="character"]) #motWrap .mot-menu{display:none}
+body:not([data-zone="character"]) #card{opacity:0;visibility:hidden;pointer-events:none}
+#card{transition:opacity .35s ease,visibility .35s,box-shadow .25s}
+.zone-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:16px 10px 14px;color:var(--ink);
+  opacity:0;transform:translateY(-8px) scale(.97);transition:opacity .26s ease .04s,transform .36s cubic-bezier(.2,.9,.3,1.2)}
+.tgt-menu[data-open="true"] .zone-empty{opacity:1;transform:none}
+.zone-empty .zi{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;line-height:1;margin-bottom:3px;
+  background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.75),rgba(255,255,255,0) 55%),linear-gradient(150deg,rgba(255,255,255,.6),rgba(255,255,255,.2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 3px 10px rgba(60,40,20,.12)}
+.zone-empty b{font-size:13px;font-weight:800}
+.zone-empty i{font-style:normal;font-size:10.5px;font-weight:600;color:var(--dim);line-height:1.45}
+.zone-empty .zp{margin-top:4px;font-size:9.5px;font-weight:800;letter-spacing:.08em;color:var(--dim);padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+:root[data-tone="dark"] .zone-empty .zi{background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.3),rgba(255,255,255,0) 55%),linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 10px rgba(0,0,0,.3)}
+:root[data-tone="dark"] .zone-empty .zp{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.tgt-menu .slot.zn-slot .av{display:grid;place-items:center;font-size:16px;line-height:1}
+#zoneStage{position:fixed;z-index:6;left:50%;top:46%;translate:-50% -50%;width:min(340px,calc(100vw - 40px));padding:22px 22px 20px;border-radius:28px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;pointer-events:none;
+  opacity:0;visibility:hidden;scale:.96;transition:opacity .45s ease,scale .55s cubic-bezier(.2,.9,.3,1.1),visibility .45s}
+#zoneStage.show{opacity:1;visibility:visible;scale:1}
+#zoneStage .zs-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;line-height:1;margin-bottom:4px;
+  background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.7),rgba(255,255,255,0) 55%),linear-gradient(150deg,rgba(243,212,143,.55),rgba(122,82,184,.28));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px rgba(120,80,30,.16)}
+#zoneStage b{font-size:17px;font-weight:800}
+#zoneStage p{margin:0;font-size:12.5px;font-weight:600;color:var(--dim);line-height:1.5}
+#zoneStage .zp{margin-top:4px;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--dim);padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+:root[data-tone="dark"] #zoneStage .zp{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+body.zone-empty-stage #empty{visibility:hidden;opacity:0}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  #zones{background:rgba(255,250,242,.96)} #zoneStage{background:var(--gl-sheen),rgba(252,248,240,.94)!important}
+  :root[data-tone="dark"] #zones{background:rgba(30,24,40,.96)} :root[data-tone="dark"] #zoneStage{background:rgba(30,24,40,.94)!important}
+}
+@media (max-width:899px){
+  #target .tgt-btn,#target .tgt-menu{width:190px}
+  #zones{width:246px;border-radius:18px}
+  #zones .zn{min-height:32px;font-size:11.5px}
+  #zoneStage{top:60%;width:min(320px,calc(100vw - 40px));padding:18px 18px 16px}
+  #zoneStage .zs-ic{width:52px;height:52px;font-size:25px}
+}
+@media (max-width:360px){ #zones{width:224px} #zones .zn .ze{display:none} }
+@media (prefers-reduced-motion: reduce){#zones .zn-ind,#motBtn,#zoneStage,.zone-empty{transition-duration:.01s!important}}
 </style>
 <script type="importmap">
 { "imports": {
@@ -651,6 +721,8 @@ body.ls-open #hint{opacity:0}
 <div id="hint">드래그로 회전 · 스크롤/핀치로 확대 · 숫자키 1–5로 크루 선택</div>
 
 <div id="target" class="tgt">
+  <div id="zones" class="zones" role="tablist" aria-label="구역 선택"></div>
+  <div class="dd-wrap tgt-wrap">
   <button type="button" class="tgt-btn" id="tgtBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="tgtMenu" aria-label="대상 선택">
     <span class="tgt-dot" id="tgtDot" aria-hidden="true"></span>
     <span class="tgt-tx"><b>대상 선택</b><i id="tgtCur">PHIN</i></span>
@@ -659,6 +731,8 @@ body.ls-open #hint{opacity:0}
   <div class="tgt-menu" id="tgtMenu" data-open="false" aria-hidden="true">
     <div id="roster" role="listbox" aria-label="대상 선택"></div>
   </div>
+  </div>
+  <div class="dd-wrap mot-wrap" id="motWrap">
   <button type="button" class="tgt-btn mot-btn" id="motBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="motMenu" aria-label="동작 선택: 대기">
     <span class="tgt-dot mot-ic" id="motIc" aria-hidden="true">🧍</span>
     <span class="tgt-tx"><b>동작 선택</b><i id="motCur">동작 · 대기</i></span>
@@ -667,7 +741,15 @@ body.ls-open #hint{opacity:0}
   <div class="tgt-menu mot-menu" id="motMenu" data-open="false" aria-hidden="true">
     <div id="motionList" class="mot-list" role="listbox" aria-label="동작 선택"></div>
   </div>
+  </div>
 </div>
+<div id="zoneStage" class="panel" aria-live="polite" aria-hidden="true">
+  <span class="zs-ic" id="zsIc" aria-hidden="true">🪑</span>
+  <b id="zsTitle">가구가 곧 들어와요</b>
+  <p id="zsDesc"></p>
+  <span class="zp">COMING SOON</span>
+</div>
+
 <div class="glass-sm" id="toast" role="status" aria-live="polite"></div>
 
 <div class="panel" id="dock">
@@ -1992,7 +2074,7 @@ function setRosterActive(entry) {
 }
 
 function clearStageModel() {
-  if (current) { scene.remove(current.group); current = null; }
+  if (current) { scene.remove(current.group); FADES.delete(current.group); current = null; }
   stage.visible = true;
 }
 
@@ -2018,6 +2100,7 @@ async function selectCharacter(entry) {
     stage.visible = !entry.circleView; // keep the full circle on the continuous floor, off the raised actor podium.
     if (framingChanged) resetView();
     scene.add(item.group);
+    zoneOnCharacterShown(item);
     if (item.action) {
       item.mixer.timeScale = speed;
       if (entry.rollClip) restartCart(item);
@@ -2087,6 +2170,7 @@ function circleHome(aspect, fov) {
   return { target, position: target.clone().addScaledVector(dir, dist) };
 }
 function resetView() {
+  if (typeof ZONE !== 'undefined' && ZONE !== 'character') { applyHome(zoneHome(), false); return; }
   if (current?.entry.circleView) {
     const home = circleHome(camera.aspect, camera.fov);
     TARGET_HOME.copy(home.target);
@@ -2116,7 +2200,7 @@ fsTop.addEventListener('click', toggleFullscreen);
 addEventListener('keydown', e => {
   if (e.target instanceof HTMLInputElement) return;
   const idx = parseInt(e.key, 10) - 1;
-  if (idx >= 0 && ROSTER[idx]) { selectCharacter(ROSTER[idx]); return; }
+  if (idx >= 0 && ROSTER[idx]) { if (ZONE === 'character') selectCharacter(ROSTER[idx]); return; }
   if (e.code === 'Space' && !playBtn.disabled) { e.preventDefault(); playBtn.click(); }
   if ((e.key === 'f' || e.key === 'F') && !fsBtn.disabled) toggleFullscreen();
   if ((e.key === 'r' || e.key === 'R') && !resetBtn.disabled) resetView();
@@ -2131,6 +2215,7 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
   applyView(); if (typeof refit === "function") refit();
   if (atHome) resetView();
+  else if (typeof ZONE !== 'undefined' && ZONE !== 'character') CAMTW.active = false;
 });
 
 // ── 물방울 탭 인디케이터 (로스터 · 속도)
@@ -2686,7 +2771,7 @@ syncMotionUI();
 const tgtBtn = $('tgtBtn'), tgtMenu = $('tgtMenu');
 let tgtOpen = false, motOpen = false;
 const DDS = {
-  tgt: { btn: tgtBtn, menu: tgtMenu, list: rosterEl, sel: '.slot' },
+  tgt: { btn: tgtBtn, menu: tgtMenu, list: tgtMenu, sel: '.slot' },
   mot: { btn: motBtn, menu: motMenu, list: motionsEl, sel: '.mot-item' },
 };
 function ddItems(d) { return [...d.list.querySelectorAll(d.sel)].filter(b => !b.hidden); }
@@ -2724,23 +2809,391 @@ addEventListener('keydown', e => {
   }
 });
 
+
+// ═══════════════ 구역 (캐릭터 · 가구 · 공간) ═══════════════
+// 새 가구/공간은 아래 배열에 { id, name, emoji, url, scale?, rotationY?, view? } 한 줄만 추가하면 됩니다.
+//   · url: models/opt/*.glb (Draco + WebP) 경로. scale 을 주면 그 배율, 없으면 원본 크기 그대로(바닥 y=0 에 맞춤)
+//   · 공간: view: 'inside' 면 공간 안(눈높이)에서, 'overview' 면 바깥 위에서 내려다봄. 없으면 크기로 자동 선택
+const FURNITURE = [
+];
+const SPACES = [
+];
+const ZONES = [
+  { id: 'character', name: '캐릭터', full: '캐릭터 · 생물체', emoji: '🧍', items: ROSTER },
+  { id: 'furniture', name: '가구', full: '가구 · 물체', emoji: '🪑', items: FURNITURE, empty: '가구가 곧 들어와요', emptyDesc: '앞으로 넣을 가구·물체를 이곳에서 돌려볼 수 있어요.' },
+  { id: 'space', name: '공간', full: '공간', emoji: '🏠', items: SPACES, empty: '공간이 곧 들어와요', emptyDesc: '빈 공간을 모니터링하는 구역이에요. 지금은 현재 지형을 넓게 보여드려요.' },
+];
+const ZONE_MAP = Object.fromEntries(ZONES.map(z => [z.id, z]));
+const ZONE_KEY = 'phindol3d.zone.v1', ITEM_KEY = z => 'phindol3d.zone.' + z + '.item.v1';
+function initialZone() {
+  let q = null, ls = null;
+  try { q = new URLSearchParams(location.search).get('zone'); } catch (e) { /* 무시 */ }
+  try { ls = localStorage.getItem(ZONE_KEY); } catch (e) { /* 무시 */ }
+  if (q) return ZONE_MAP[q] ? q : 'character';
+  return ls && ZONE_MAP[ls] ? ls : 'character';
+}
+let ZONE = initialZone();
+const zoneSel = { furniture: null, space: null }; // 구역별 선택 항목 id
+for (const z of ['furniture', 'space']) {
+  let q = null, ls = null;
+  try { q = new URLSearchParams(location.search).get(z === 'furniture' ? 'item' : 'space'); } catch (e) { /* 무시 */ }
+  try { ls = localStorage.getItem(ITEM_KEY(z)); } catch (e) { /* 무시 */ }
+  const list = ZONE_MAP[z].items, has = id => id && list.some(e => e.id === id);
+  zoneSel[z] = has(q) ? q : has(ls) ? ls : (list.find(e => e.url) || null)?.id || null;
+}
+document.body.dataset.zone = ZONE;
+
+// ── 구역 전환 UI (유리 세그먼트)
+const zonesEl = $('zones');
+(function buildZones() {
+  const ind = document.createElement('span'); ind.className = 'zn-ind'; ind.setAttribute('aria-hidden', 'true'); zonesEl.appendChild(ind);
+  ZONES.forEach(z => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'zn'; b.dataset.id = z.id; b.setAttribute('role', 'tab');
+    b.innerHTML = '<span class="ze" aria-hidden="true"></span><span class="zt"></span>';
+    b.querySelector('.ze').textContent = z.emoji; b.querySelector('.zt').textContent = z.name;
+    b.setAttribute('aria-label', z.full + ' 구역'); b.title = z.full + ' 구역';
+    b.addEventListener('click', () => setZone(z.id));
+    zonesEl.appendChild(b);
+  });
+  zonesEl.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const i = ZONES.findIndex(z => z.id === ZONE), n = (i + (e.key === 'ArrowRight' ? 1 : ZONES.length - 1)) % ZONES.length;
+    setZone(ZONES[n].id); zonesEl.querySelector('.zn[data-id="' + ZONES[n].id + '"]').focus({ preventScroll: true });
+  });
+})();
+function syncZoneTabs() {
+  const i = ZONES.findIndex(z => z.id === ZONE);
+  zonesEl.style.setProperty('--zi', i);
+  zonesEl.querySelectorAll('.zn').forEach(b => { const on = b.dataset.id === ZONE; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+}
+
+// ── 대상 선택 메뉴: 구역별 목록
+const zoneListEl = document.createElement('div');
+zoneListEl.id = 'zoneList'; zoneListEl.setAttribute('role', 'listbox'); zoneListEl.hidden = true;
+rosterEl.parentNode.appendChild(zoneListEl);
+function renderZonePicker() {
+  const Z = ZONE_MAP[ZONE], isChar = ZONE === 'character';
+  rosterEl.hidden = !isChar;
+  zoneListEl.hidden = isChar;
+  $('tgtBtn').querySelector('.tgt-tx b').textContent = isChar ? '대상 선택' : Z.name + ' 선택';
+  if (isChar) { setRosterActive(currentEntry); syncMotionUI(); return; }
+  zoneListEl.innerHTML = '';
+  zoneListEl.setAttribute('aria-label', Z.name + ' 선택');
+  const items = Z.items;
+  if (!items.length) {
+    const d = document.createElement('div'); d.className = 'zone-empty';
+    d.innerHTML = '<span class="zi" aria-hidden="true"></span><b></b><i></i><span class="zp">COMING SOON</span>';
+    d.querySelector('.zi').textContent = Z.emoji; d.querySelector('b').textContent = Z.empty;
+    d.querySelector('i').textContent = '모델이 준비되면 여기에서 골라볼 수 있어요.';
+    zoneListEl.appendChild(d);
+    $('tgtCur').textContent = '준비 중 · ' + Z.empty;
+    $('tgtDot').style.setProperty('--c', ''); $('tgtDot').textContent = Z.emoji; $('tgtDot').classList.add('zn-emoji');
+    return;
+  }
+  items.forEach((e, k) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'slot zn-slot ' + (e.url ? 'ready' : 'soon'); b.dataset.id = e.id; b.setAttribute('role', 'option');
+    b.style.setProperty('--i', k);
+    b.innerHTML = '<span class="av"><span class="ini"></span></span><span class="tx"><span class="nm"></span><span class="st"></span></span>';
+    b.querySelector('.ini').textContent = e.emoji || Z.emoji;
+    b.querySelector('.nm').textContent = e.name || e.id;
+    b.querySelector('.st').textContent = e.url ? (e.desc || Z.name) : '준비 중';
+    b.setAttribute('aria-selected', String(zoneSel[ZONE] === e.id));
+    b.addEventListener('click', () => selectZoneItem(ZONE, e.id));
+    zoneListEl.appendChild(b);
+  });
+  const cur = items.find(e => e.id === zoneSel[ZONE]);
+  $('tgtCur').textContent = cur ? (cur.name || cur.id) : Z.name + ' · 선택 안 함';
+  $('tgtDot').style.setProperty('--c', cur?.color || ''); $('tgtDot').textContent = cur?.emoji || Z.emoji; $('tgtDot').classList.add('zn-emoji');
+}
+function syncCharDot() { if (ZONE === 'character') { $('tgtDot').textContent = ''; $('tgtDot').classList.remove('zn-emoji'); } }
+
+// ── 무대 안내 카드 (빈 구역)
+function syncZoneStage() {
+  const Z = ZONE_MAP[ZONE], el = $('zoneStage');
+  const sel = ZONE !== 'character' ? Z.items.find(e => e.id === zoneSel[ZONE]) : null;
+  const showEmpty = ZONE !== 'character' && !zoneObj;
+  el.classList.toggle('show', showEmpty);
+  el.setAttribute('aria-hidden', String(!showEmpty));
+  document.body.classList.toggle('zone-empty-stage', ZONE !== 'character');
+  if (ZONE === 'character') return;
+  if (sel && !sel.url) { $('zsIc').textContent = sel.emoji || Z.emoji; $('zsTitle').textContent = (sel.name || sel.id) + ' · 준비 중'; $('zsDesc').textContent = '모델이 올라오면 이 자리에 바로 보여드려요.'; }
+  else if (zoneErr) { $('zsIc').textContent = '!'; $('zsTitle').textContent = '모델을 불러오지 못했어요'; $('zsDesc').textContent = zoneErr; }
+  else { $('zsIc').textContent = Z.emoji; $('zsTitle').textContent = Z.empty; $('zsDesc').textContent = Z.emptyDesc; }
+}
+
+// ── 부드러운 표시/숨김: 재질을 잠깐 투명하게 바꿔 페이드
+const FADES = new Map(); // root -> { a, target, mats: Map }
+function fadeMats(root) {
+  const arr = [];
+  root.traverse(o => { if (o.isMesh || o.isLine || o.isPoints) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m && !arr.includes(m)) arr.push(m); }); });
+  return arr;
+}
+function fadeRoot(root, a) {
+  let F = FADES.get(root);
+  if (!F) { F = { a: root.visible ? 1 : 0, target: 1, mats: new Map() }; FADES.set(root, F); }
+  fadeMats(root).forEach(m => { if (!F.mats.has(m)) F.mats.set(m, { transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite }); });
+  F.a = a;
+  if (a >= 0.999) {
+    F.mats.forEach((o, m) => { m.transparent = o.transparent; m.opacity = o.opacity; m.depthWrite = o.depthWrite; });
+    root.visible = true;
+  } else {
+    F.mats.forEach((o, m) => { m.transparent = true; m.opacity = o.opacity * a; m.depthWrite = a > 0.5 ? o.depthWrite : false; });
+    root.visible = a > 0.003;
+  }
+}
+function fadeTo(root, target) {
+  if (!root) return;
+  let F = FADES.get(root);
+  if (!F) { fadeRoot(root, root.visible ? 1 : 0); F = FADES.get(root); }
+  F.target = target;
+  if (REDUCED) fadeRoot(root, target);
+}
+function fadeTick(dt) {
+  FADES.forEach((F, root) => {
+    if (Math.abs(F.a - F.target) < 0.001) { if (F.a !== F.target) fadeRoot(root, F.target); return; }
+    const k = 1 - Math.exp(-dt * 7.5);
+    fadeRoot(root, F.a + (F.target - F.a) * k);
+  });
+}
+let stageWanted = true; // 캐릭터 구역에서 단상을 보여줄지 (포메 카트는 숨김)
+function syncStageForZone() {
+  if (ZONE === 'character') { fadeTo(stage, stageWanted ? 1 : 0); return; }
+  fadeTo(stage, ZONE === 'furniture' && zoneObj ? 1 : 0);
+}
+
+// ── 가구/공간 모델 로더 (공용)
+const zoneCache = new Map(); // key -> { root, box, entry }
+let zoneObj = null, zoneErr = null, zoneToken = 0;
+async function loadZoneModel(zoneId, entry) {
+  const key = zoneId + ':' + entry.id;
+  if (zoneCache.has(key)) return zoneCache.get(key);
+  const url = entry.url || entry.file;
+  const gltf = await loader.parseAsync(await fetchModelBuffer(url, () => {}), '');
+  const inner = gltf.scene;
+  inner.updateMatrixWorld(true);
+  const b0 = posedBox(inner);
+  const c0 = b0.getCenter(new THREE.Vector3());
+  const root = new THREE.Group();
+  inner.position.set(-c0.x, -b0.min.y, -c0.z); // 가운데 정렬 + 바닥을 y=0 에
+  root.add(inner);
+  root.scale.setScalar(typeof entry.scale === 'number' ? entry.scale : 1);
+  if (entry.rotationY) root.rotation.y = THREE.MathUtils.degToRad(entry.rotationY);
+  let tris = 0;
+  inner.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = zoneId === 'furniture'; o.receiveShadow = true;
+    const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+      if (!m) return;
+      if ('envMapIntensity' in m) { m.userData.envBase = 0.6; registerEnvMat(m); }
+      const maxAniso = renderer.capabilities.getMaxAnisotropy();
+      ['map', 'normalMap', 'roughnessMap', 'metalnessMap'].forEach(k => { if (m[k]) { m[k].anisotropy = maxAniso; m[k].needsUpdate = true; } });
+    });
+  });
+  root.updateMatrixWorld(true);
+  const box = posedBox(root);
+  const item = { root, box, entry, zoneId, tris: Math.round(tris), clips: gltf.animations.length };
+  zoneCache.set(key, item);
+  return item;
+}
+function clearZoneObj() { if (zoneObj) { scene.remove(zoneObj.root); zoneObj = null; } }
+
+// ── 구역별 카메라
+const CAMTW = { active: false };
+const charView = { pos: null, tgt: null, atHome: true };
+function flyTo(pos, tgt, ms = 900) {
+  if (REDUCED) { camera.position.copy(pos); controls.target.copy(tgt); controls.update(); CAMTW.active = false; return; }
+  Object.assign(CAMTW, { active: true, t0: performance.now(), ms, p0: camera.position.clone(), g0: controls.target.clone(), p1: pos.clone(), g1: tgt.clone() });
+}
+function camTick() {
+  if (!CAMTW.active) return;
+  const t = Math.min(1, (performance.now() - CAMTW.t0) / CAMTW.ms), e = easeIO(t);
+  camera.position.lerpVectors(CAMTW.p0, CAMTW.p1, e);
+  controls.target.lerpVectors(CAMTW.g0, CAMTW.g1, e);
+  if (t >= 1) CAMTW.active = false;
+}
+controls.addEventListener('start', () => { CAMTW.active = false; });
+function fitPoints(points, target, dir, fillW = 0.8, fillH = 0.62) {
+  const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
+  const up = new THREE.Vector3().crossVectors(dir, right);
+  const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), tanH = tanV * camera.aspect;
+  let dist = 0;
+  points.forEach(p0 => {
+    const p = p0.clone().sub(target), depth = p.dot(dir);
+    dist = Math.max(dist, depth + Math.abs(p.dot(right)) / (fillW * tanH), depth + Math.abs(p.dot(up)) / (fillH * tanV));
+  });
+  return dist;
+}
+function boxCorners(box) {
+  const a = [];
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) a.push(new THREE.Vector3(x, y, z));
+  return a;
+}
+function characterHome() { // resetView 와 같은 계산 (카메라는 옮기지 않음)
+  if (current?.entry.circleView) {
+    const home = circleHome(camera.aspect, camera.fov);
+    return { target: home.target, position: home.position, maxD: Math.max(24, home.position.distanceTo(home.target) * 1.25), minD: 1.4 };
+  }
+  return { target: new THREE.Vector3(0, homeTargetY(), 0), position: new THREE.Vector3(0, homeTargetY() + 0.42, homeDistance()), maxD: 12, minD: 1.4 };
+}
+function furnitureHome(box) {
+  const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const target = new THREE.Vector3(c.x, c.y, c.z);
+  const dir = new THREE.Vector3(0.42, 0.34, 1).normalize();
+  const dist = Math.max(0.6, fitPoints(boxCorners(box), target, dir, isPortrait() ? 0.8 : 0.7, isPortrait() ? 0.5 : 0.62));
+  return { target, position: target.clone().addScaledVector(dir, dist), maxD: Math.max(12, dist * 2.2), minD: Math.max(0.2, dist * 0.25) };
+}
+function spaceHome(box, entry) {
+  if (!box) { // 빈 공간: 현재 지형을 조금 더 넓게, 살짝 위에서
+    const ty = homeTargetY() * 0.8, d = homeDistance() * (isPortrait() ? 1.32 : 1.42);
+    return { target: new THREE.Vector3(0, ty, 0), position: new THREE.Vector3(0, ty + d * 0.2, d), maxD: Math.max(16, d * 1.6), minD: 1.4 };
+  }
+  const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const span = Math.max(size.x, size.z);
+  const mode = entry?.view || (span >= 3 && size.y >= 2 ? 'inside' : 'overview');
+  if (mode === 'inside') {
+    const eye = box.min.y + Math.min(1.6, size.y * 0.55);
+    const position = new THREE.Vector3(c.x, eye, c.z + size.z * 0.28);
+    const target = new THREE.Vector3(c.x, eye - size.y * 0.04, box.min.z);
+    return { target, position, maxD: Math.max(2, span), minD: 0.05, inside: true };
+  }
+  const target = new THREE.Vector3(c.x, c.y * 0.6, c.z);
+  const dir = new THREE.Vector3(0.55, 0.62, 1).normalize();
+  const dist = fitPoints(boxCorners(box), target, dir, 0.86, 0.7);
+  return { target, position: target.clone().addScaledVector(dir, dist), maxD: dist * 2.2, minD: Math.max(0.3, dist * 0.2) };
+}
+function applyHome(h, animate) {
+  TARGET_HOME.copy(h.target); CAM_HOME.copy(h.position);
+  controls.maxDistance = h.maxD; controls.minDistance = h.minD;
+  controls.maxPolarAngle = h.inside ? Math.PI - 0.05 : Math.PI / 2 - 0.04;
+  controls.enablePan = !!h.inside;
+  if (animate) flyTo(h.position, h.target); else { CAMTW.active = false; camera.position.copy(h.position); controls.target.copy(h.target); controls.update(); }
+  atHome = true;
+}
+function zoneHome() {
+  if (ZONE === 'character') return characterHome();
+  if (ZONE === 'furniture') return furnitureHome(zoneObj ? zoneObj.box : new THREE.Box3(new THREE.Vector3(-1.3, 0, -1.3), new THREE.Vector3(1.3, 1.2, 1.3)));
+  return spaceHome(zoneObj ? zoneObj.box : null, zoneObj?.entry);
+}
+
+// ── 구역 항목 선택
+async function selectZoneItem(zoneId, id, opt = {}) {
+  const Z = ZONE_MAP[zoneId];
+  const entry = Z.items.find(e => e.id === id) || null;
+  zoneSel[zoneId] = entry ? entry.id : null;
+  if (entry && !opt.nosave) { try { localStorage.setItem(ITEM_KEY(zoneId), entry.id); } catch (e) { /* 무시 */ } }
+  if (ZONE !== zoneId) return;
+  const token = ++zoneToken;
+  zoneErr = null;
+  if (!entry || !entry.url) {
+    clearZoneObj(); renderZonePicker(); syncZoneStage(); syncStageForZone(); applyHome(zoneHome(), !opt.instant);
+    return;
+  }
+  $('loaderText').textContent = (entry.name || entry.id) + ' 불러오는 중…';
+  if (!zoneCache.has(zoneId + ':' + entry.id)) $('loader').classList.add('show');
+  try {
+    const item = await loadZoneModel(zoneId, entry);
+    if (token !== zoneToken || ZONE !== zoneId) { $('loader').classList.remove('show'); return; }
+    clearZoneObj();
+    zoneObj = item; scene.add(item.root);
+    fadeRoot(item.root, REDUCED ? 1 : 0); fadeTo(item.root, 1);
+    $('loader').classList.remove('show');
+  } catch (err) {
+    if (token !== zoneToken) return;
+    console.error(err); clearZoneObj(); zoneErr = err.message || String(err);
+    $('loader').classList.remove('show');
+  }
+  renderZonePicker(); syncZoneStage(); syncStageForZone(); applyHome(zoneHome(), !opt.instant);
+}
+
+// ── 구역 전환
+let zoneAnimSaved = null;
+function pauseCharacter() {
+  if (current?.action) { zoneAnimSaved = current.action.paused; current.action.paused = true; }
+}
+function resumeCharacter() {
+  if (current?.action) {
+    if (current.entry.rollClip) current.action.paused = !current.cartPlaying;
+    else current.action.paused = zoneAnimSaved != null ? zoneAnimSaved : !playing;
+  }
+  zoneAnimSaved = null;
+}
+function setZone(id, opt = {}) {
+  if (!ZONE_MAP[id]) id = 'character';
+  const prev = ZONE;
+  if (id === prev && !opt.force) return;
+  for (const k in DDS) setDD(k, false);
+  if (prev === 'character' && id !== 'character') {
+    charView.pos = camera.position.clone(); charView.tgt = controls.target.clone(); charView.atHome = atHome;
+    pauseCharacter();
+  }
+  ZONE = id;
+  document.body.dataset.zone = id;
+  if (prev !== id) { zoneToken++; if (zoneObj) { fadeTo(zoneObj.root, 0); const old = zoneObj; zoneObj = null; setTimeout(() => { if (old !== zoneObj) scene.remove(old.root); }, REDUCED ? 0 : 520); } zoneErr = null; }
+  if (!opt.nosave) { try { localStorage.setItem(ZONE_KEY, id); } catch (e) { /* 무시 */ } }
+  if (!opt.nourl) {
+    try { const u = new URL(location.href); if (id === 'character') u.searchParams.delete('zone'); else u.searchParams.set('zone', id); history.replaceState(null, '', u); } catch (e) { /* 무시 */ }
+  }
+  syncZoneTabs();
+  // 캐릭터 표시/숨김
+  if (current) { if (opt.instant && id !== 'character') fadeRoot(current.group, 0); fadeTo(current.group, id === 'character' ? 1 : 0); }
+  if (id === 'character') {
+    zoneToken++; clearZoneObj();
+    if (prev !== 'character') resumeCharacter();
+    setControlsEnabled(!!current);
+    renderZonePicker(); syncCharDot(); syncZoneStage(); syncStageForZone();
+    if (opt.instant) { applyHome(characterHome(), false); }
+    else if (charView.pos && !charView.atHome) { const h = characterHome(); controls.maxDistance = h.maxD; controls.minDistance = h.minD; controls.maxPolarAngle = Math.PI / 2 - 0.04; controls.enablePan = false; flyTo(charView.pos, charView.tgt); }
+    else applyHome(characterHome(), true);
+    return;
+  }
+  // 가구 · 공간: 캐릭터 컨트롤 일부만
+  setControlsEnabled(false);
+  [spinBtn, resetBtn, fsBtn].forEach(b => b.disabled = false); fsTop.disabled = false;
+  zoneObj = null;
+  const sel = zoneSel[id];
+  renderZonePicker(); syncZoneStage(); syncStageForZone();
+  applyHome(zoneHome(), !opt.instant);
+  if (sel) selectZoneItem(id, sel, { instant: opt.instant, nosave: true });
+}
+
+// 캐릭터가 (다시) 무대에 올라올 때 구역 상태 반영
+function zoneOnCharacterShown(item) {
+  stageWanted = stage.visible;
+  if (ZONE !== 'character') {
+    fadeRoot(item.group, 0); fadeTo(item.group, 0);
+    pauseCharacter();
+    setControlsEnabled(false); [spinBtn, resetBtn, fsBtn].forEach(b => b.disabled = false); fsTop.disabled = false;
+  }
+  syncStageForZone();
+}
+
+// 시작: 저장된/요청된 구역 적용
+syncZoneTabs();
+if (ZONE !== 'character') setZone(ZONE, { force: true, instant: true, nosave: true, nourl: true });
+else { renderZonePicker(); syncCharDot(); }
+
 // ── 시작
 selectCharacter(initialEntry());
 
 const clock = new THREE.Clock();
 function loop() {
   const dt = clock.getDelta();
-  if (current) motionFrame(current, dt);
+  if (current && ZONE === 'character') motionFrame(current, dt);
   if (current?.action) {
     const dur = current.action.getClip().duration || 1;
     const t = current.entry.rollClip ? Math.min(dur, current.action.time) : current.action.time % dur;
     $('progFill').style.width = (t / dur * 100).toFixed(1) + '%';
     $('progTime').textContent = t.toFixed(2) + 's / ' + dur.toFixed(2) + 's · ' + speed + '×';
   }
+  fadeTick(dt); camTick();
   lightTick();
   groundTick(performance.now() / 1000);
   viewTick();
-  if (current && !current.entry.rollClip && MOTION === 'walk') footTick(current, dt);
+  if (ZONE === 'character' && current && !current.entry.rollClip && MOTION === 'walk') footTick(current, dt);
   controls.update();
   if (sheetOpen) updateDiagCam();
   renderer.render(scene, camera);
@@ -2753,7 +3206,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // 디버그/테스트용
-window.__p3d = { tg: { setTarget, get open() { return tgtOpen; } }, mm: { setOpen: setMotionMenu, get open() { return motOpen; } }, mo: { setMotion, get id() { return MOTION; }, MOTIONS, snapPose, boneMap }, gr: { camera, controls, PBR_MATS, loadPBR, DECO, GRASS_UNI, setGround, get id() { return GROUND; }, get env() { return ENV_CUR; }, get etw() { return etw; }, get ltw() { return tw; }, groundDisc, fade, floor, podium, bounceL, hemi, key, renderer, scene, get live() { return live; }, get st() { return st; }, get curId() { return curId; }, selectPreset, manual, PRESETS, get ls() { return (() => { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } })(); } }, fs: { FS, SHOES, SURF, SND, advance: footAdvance, reset: fsReset, render: renderWavB64, detect: (it) => it.contacts, get ac() { return ac; }, unlock: unlockAudio, synthStep, makeBus, mulberry32 }, viewInfo: () => ({ viewZ, viewS, tZ, tS, top: sheet.offsetTop }), PRESETS, selectPreset, setSheet, get light() { return live; }, ROSTER, get current() { return current; }, selectCharacter };
+window.__p3d = { zn: { setZone, ZONES, FURNITURE, SPACES, selectZoneItem, loadZoneModel, get id() { return ZONE; }, get sel() { return Object.assign({}, zoneSel); }, get obj() { return zoneObj; } }, tg: { setTarget, get open() { return tgtOpen; } }, mm: { setOpen: setMotionMenu, get open() { return motOpen; } }, mo: { setMotion, get id() { return MOTION; }, MOTIONS, snapPose, boneMap }, gr: { camera, controls, PBR_MATS, loadPBR, DECO, GRASS_UNI, setGround, get id() { return GROUND; }, get env() { return ENV_CUR; }, get etw() { return etw; }, get ltw() { return tw; }, groundDisc, fade, floor, podium, bounceL, hemi, key, renderer, scene, get live() { return live; }, get st() { return st; }, get curId() { return curId; }, selectPreset, manual, PRESETS, get ls() { return (() => { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } })(); } }, fs: { FS, SHOES, SURF, SND, advance: footAdvance, reset: fsReset, render: renderWavB64, detect: (it) => it.contacts, get ac() { return ac; }, unlock: unlockAudio, synthStep, makeBus, mulberry32 }, viewInfo: () => ({ viewZ, viewS, tZ, tS, top: sheet.offsetTop }), PRESETS, selectPreset, setSheet, get light() { return live; }, ROSTER, get current() { return current; }, selectCharacter };
 </script>
 </body>
 </html>
